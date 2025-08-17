@@ -5,18 +5,7 @@ import { motion } from 'framer-motion';
 import { useAppSelector } from '@/store/hooks';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-
-interface Todo {
-  id: string;
-  title: string;
-  description: string;
-  dueDate: string;
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-  userId: string;
-  priority: number;
-}
+import { Todo } from '@/types/todo';
 
 interface EditTodoFormProps {
   todo: Todo;

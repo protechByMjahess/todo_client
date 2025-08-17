@@ -7,32 +7,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppSelector } from '@/store/hooks';
 import Button from '@/components/ui/Button';
 import EditTodoForm from '@/components/todos/EditTodoForm';
-
-interface Todo {
-  id: string;
-  title: string;
-  description: string;
-  dueDate: string;
-  completed: boolean;
-  createdAt: string;
-  updatedAt: string;
-  userId: string;
-  priority: number;
-}
-
-interface PaginationMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}
-
-interface PaginatedResponse {
-  data: Todo[];
-  meta: PaginationMeta;
-}
+import TodoList from '@/components/todos/TodoList';
+import { Todo, PaginatedResponse } from '@/types/todo';
 
 export default function ViewTodosPage() {
   const router = useRouter();
@@ -421,33 +397,7 @@ export default function ViewTodosPage() {
     { value: 'true', label: '✅ Completed' },
   ];
 
-  const getPriorityColor = (priority: number) => {
-    switch (priority) {
-      case 1: return 'bg-green-100 text-green-800 border-green-200';
-      case 2: return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 3: return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
 
-  const getPriorityLabel = (priority: number) => {
-    switch (priority) {
-      case 1: return '🌱 Low';
-      case 2: return '📋 Medium';
-      case 3: return '🔥 High';
-      default: return '❓ Unknown';
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
 
   const isOverdue = (dueDate: string) => {
     return new Date(dueDate) < new Date() && !todos?.find(t => t.id === todos.find(t => t.dueDate === dueDate)?.id)?.completed;
@@ -813,130 +763,31 @@ export default function ViewTodosPage() {
         </motion.div>
 
         {/* Todos List */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white rounded-lg shadow-md overflow-hidden"
-        >
-          {todos.length === 0 ? (
-            <div className="text-center py-8 sm:py-12">
-              <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">🎯</div>
-              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No todos found</h3>
-              <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
-                {activeFilters.title || activeFilters.description || activeFilters.completed !== undefined || activeFilters.priority !== 'all' || activeFilters.minPriority !== '' || activeFilters.maxPriority !== '' || activeFilters.dueDate || activeFilters.dueDateFrom || activeFilters.dueDateTo
-                  ? 'Try adjusting your filters or search terms'
-                  : 'Create your first todo to get started!'
-                }
-              </p>
-              {!activeFilters.title && !activeFilters.description && activeFilters.completed === undefined && activeFilters.priority === 'all' && activeFilters.minPriority === '' && activeFilters.maxPriority === '' && !activeFilters.dueDate && !activeFilters.dueDateFrom && !activeFilters.dueDateTo && (
-                <Button
-                  onClick={() => router.push('/add-todo')}
-                  variant="primary"
-                  size="md"
-                  icon="➕"
-                  className="w-full sm:w-auto"
-                >
-                  Create Todo
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="divide-y divide-gray-200">
-              {todos.map((todo, index) => (
-                <motion.div
-                  key={todo.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className={`p-3 sm:p-4 lg:p-6 hover:bg-gray-50 transition-colors duration-200 ${
-                    todo.completed ? 'bg-green-50' : isOverdue(todo.dueDate) ? 'bg-red-50' : ''
-                  }`}
-                >
-                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between space-y-3 lg:space-y-0">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
-                        <h3 className={`text-base sm:text-lg font-semibold ${
-                          todo.completed ? 'line-through text-gray-500' : 'text-gray-900'
-                        }`}>
-                          {todo.title}
-                        </h3>
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(todo.priority)}`}>
-                          {getPriorityLabel(todo.priority)}
-                        </span>
-                        {todo.completed && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            ✅ Completed
-                          </span>
-                        )}
-                        {isOverdue(todo.dueDate) && !todo.completed && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            🚨 Overdue
-                          </span>
-                        )}
-                      </div>
-                      
-                      <p className={`text-sm sm:text-base text-gray-600 mb-2 sm:mb-3 ${
-                        todo.completed ? 'line-through' : ''
-                      }`}>
-                        {todo.description}
-                      </p>
-                      
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm text-gray-500">
-                        <span>📅 Due: {formatDate(todo.dueDate)}</span>
-                        <span>📝 Created: {formatDate(todo.createdAt)}</span>
-                        {todo.updatedAt !== todo.createdAt && (
-                          <span>✏️ Updated: {formatDate(todo.updatedAt)}</span>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="lg:ml-4 flex-shrink-0">
-                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          icon="✏️"
-                          onClick={() => {
-                            setEditingTodo(todo);
-                          }}
-                          className="w-full sm:w-auto"
-                        >
-                          <span className="hidden sm:inline">Edit</span>
-                          <span className="sm:hidden">✏️</span>
-                        </Button>
-                        <Button
-                          variant={todo.completed ? "outline" : "primary"}
-                          size="sm"
-                          icon={todo.completed ? "↩️" : "✅"}
-                          onClick={() => {
-                            handleToggleCompletion(todo);
-                          }}
-                          className="w-full sm:w-auto"
-                        >
-                          <span className="hidden sm:inline">{todo.completed ? 'Reopen' : 'Complete'}</span>
-                          <span className="sm:hidden">{todo.completed ? '↩️' : '✅'}</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          icon="🗑️"
-                          onClick={() => {
-                            handleDeleteTodo(todo);
-                          }}
-                          className="w-full sm:w-auto"
-                        >
-                          <span className="hidden sm:inline">Delete</span>
-                          <span className="sm:hidden">🗑️</span>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </motion.div>
+        <TodoList
+          todos={todos}
+          onEdit={setEditingTodo}
+          onToggleCompletion={handleToggleCompletion}
+          onDelete={handleDeleteTodo}
+          isOverdue={isOverdue}
+          emptyMessage={
+            activeFilters.title || activeFilters.description || activeFilters.completed !== undefined || activeFilters.priority !== 'all' || activeFilters.minPriority !== '' || activeFilters.maxPriority !== '' || activeFilters.dueDate || activeFilters.dueDateFrom || activeFilters.dueDateTo
+              ? 'No todos found matching your filters'
+              : 'No todos found'
+          }
+          emptyAction={
+            !activeFilters.title && !activeFilters.description && activeFilters.completed === undefined && activeFilters.priority === 'all' && activeFilters.minPriority === '' && activeFilters.maxPriority === '' && !activeFilters.dueDate && !activeFilters.dueDateFrom && !activeFilters.dueDateTo ? (
+              <Button
+                onClick={() => router.push('/add-todo')}
+                variant="primary"
+                size="md"
+                icon="➕"
+                className="w-full sm:w-auto"
+              >
+                Create Todo
+              </Button>
+            ) : undefined
+          }
+        />
 
         {/* Pagination */}
         {meta && (
