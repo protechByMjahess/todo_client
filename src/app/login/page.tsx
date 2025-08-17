@@ -76,6 +76,115 @@ export default function LoginPage() {
                   "item": "https://taskmaster.com/login"
                 }
               ]
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "TaskMaster",
+              "url": "https://taskmaster.com"
+            },
+            "about": {
+              "@type": "Thing",
+              "name": "User Authentication",
+              "description": "Secure login interface for existing TaskMaster users"
+            },
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "Existing users seeking to access their TaskMaster accounts"
+            }
+          })
+        }}
+      />
+
+      {/* Additional Login Form Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Form",
+            "name": "User Login Form",
+            "description": "Secure authentication form for existing TaskMaster users",
+            "url": "https://taskmaster.com/login",
+            "mainEntity": {
+              "@type": "WebApplication",
+              "name": "TaskMaster",
+              "description": "Productivity task management application"
+            },
+            "formElement": [
+              {
+                "@type": "FormElement",
+                "name": "Email Address",
+                "inputType": "email",
+                "required": true,
+                "description": "Enter your registered email address"
+              },
+              {
+                "@type": "FormElement",
+                "name": "Password",
+                "inputType": "password",
+                "required": true,
+                "description": "Enter your account password"
+              }
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free access to existing user accounts"
+            }
+          })
+        }}
+      />
+
+      {/* Organization Information for Login Page */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "TaskMaster",
+            "description": "Leading productivity and task management platform",
+            "url": "https://taskmaster.com",
+            "logo": "https://taskmaster.com/logo.png",
+            "foundingDate": "2024",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+1-800-TASK-MASTER",
+              "contactType": "customer service",
+              "email": "support@taskmaster.com",
+              "availableLanguage": "English"
+            },
+            "sameAs": [
+              "https://twitter.com/taskmaster",
+              "https://facebook.com/taskmaster",
+              "https://linkedin.com/company/taskmaster"
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "TaskMaster Plans",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Free Plan",
+                    "description": "Basic task management features"
+                  },
+                  "price": "0",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Pro Plan",
+                    "description": "Advanced features and team collaboration"
+                  },
+                  "price": "9.99",
+                  "priceCurrency": "USD"
+                }
+              ]
             }
           })
         }}

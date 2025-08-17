@@ -74,6 +74,88 @@ export default function DashboardPage() {
                 },
                 "name": "View All Tasks"
               }
+            ],
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Dashboard",
+                  "item": "/dashboard"
+                }
+              ]
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "TaskMaster",
+              "url": "/"
+            },
+            "about": {
+              "@type": "Thing",
+              "name": "Task Management Dashboard",
+              "description": "Central hub for managing productivity tasks and projects"
+            },
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "Productivity professionals, project managers, and individuals seeking better task organization"
+            }
+          })
+        }}
+      />
+
+      {/* Additional Dashboard-specific Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "Dashboard Features",
+            "description": "Key features available in the TaskMaster dashboard",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Task Creation",
+                  "description": "Create new tasks with priority and due date management"
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Task Organization",
+                  "description": "Organize tasks by category, priority, and status"
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Progress Tracking",
+                  "description": "Monitor task completion and productivity metrics"
+                }
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "item": {
+                  "@type": "SoftwareApplication",
+                  "name": "Team Collaboration",
+                  "description": "Share tasks and collaborate with team members"
+                }
+              }
             ]
           })
         }}

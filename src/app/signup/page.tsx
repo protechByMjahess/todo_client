@@ -77,6 +77,129 @@ export default function SignupPage() {
                   "item": "https://taskmaster.com/signup"
                 }
               ]
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "TaskMaster",
+              "url": "https://taskmaster.com"
+            },
+            "about": {
+              "@type": "Thing",
+              "name": "Account Registration",
+              "description": "User registration interface for creating new TaskMaster accounts"
+            },
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "New users seeking to start their productivity journey with TaskMaster"
+            }
+          })
+        }}
+      />
+
+      {/* Additional Signup Form Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Form",
+            "name": "Account Registration Form",
+            "description": "User registration form for creating new TaskMaster accounts",
+            "url": "https://taskmaster.com/signup",
+            "mainEntity": {
+              "@type": "WebApplication",
+              "name": "TaskMaster",
+              "description": "Productivity task management application"
+            },
+            "formElement": [
+              {
+                "@type": "FormElement",
+                "name": "Full Name",
+                "inputType": "text",
+                "required": true,
+                "description": "Enter your full name"
+              },
+              {
+                "@type": "FormElement",
+                "name": "Email Address",
+                "inputType": "email",
+                "required": true,
+                "description": "Enter your email address"
+              },
+              {
+                "@type": "FormElement",
+                "name": "Password",
+                "inputType": "password",
+                "required": true,
+                "description": "Create a secure password"
+              },
+              {
+                "@type": "FormElement",
+                "name": "Confirm Password",
+                "inputType": "password",
+                "required": true,
+                "description": "Confirm your password"
+              }
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Free account creation with premium trial"
+            }
+          })
+        }}
+      />
+
+      {/* Organization Information for Signup Page */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "TaskMaster",
+            "description": "Leading productivity and task management platform",
+            "url": "https://taskmaster.com",
+            "logo": "https://taskmaster.com/logo.png",
+            "foundingDate": "2024",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+1-800-TASK-MASTER",
+              "contactType": "customer service",
+              "email": "support@taskmaster.com",
+              "availableLanguage": "English"
+            },
+            "sameAs": [
+              "https://twitter.com/taskmaster",
+              "https://facebook.com/taskmaster",
+              "https://linkedin.com/company/taskmaster"
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "TaskMaster Plans",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Free Plan",
+                    "description": "Basic task management features"
+                  },
+                  "price": "0",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Pro Plan",
+                    "description": "Advanced features and team collaboration"
+                  },
+                  "price": "9.99",
+                  "priceCurrency": "USD"
+                }
+              ]
             }
           })
         }}

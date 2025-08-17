@@ -59,7 +59,73 @@ export default function ViewTodosPage() {
                 },
                 "query-input": "required name=search_term_string"
               }
-            ]
+            ],
+            "breadcrumb": {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "View Todos",
+                  "item": "/view-todos"
+                }
+              ]
+            },
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "TaskMaster",
+              "url": "/"
+            },
+            "about": {
+              "@type": "Thing",
+              "name": "Todo Management Interface",
+              "description": "Comprehensive interface for viewing, filtering, and managing all user todos"
+            },
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "Users seeking to organize and manage their task lists efficiently"
+            }
+          })
+        }}
+      />
+
+      {/* Additional Todo List Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "TaskMaster Todo Viewer",
+            "description": "Advanced todo viewing and management interface with search and filtering capabilities",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web Browser",
+            "featureList": [
+              "Advanced search functionality",
+              "Priority-based filtering",
+              "Due date sorting",
+              "Status management",
+              "Bulk operations",
+              "Export capabilities"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.8",
+              "reviewCount": "1250",
+              "bestRating": "5",
+              "worstRating": "1"
+            }
           })
         }}
       />

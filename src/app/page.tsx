@@ -59,14 +59,156 @@ export default function Home() {
               "logo": {
                 "@type": "ImageObject",
                 "url": "https://taskmaster.com/logo.png"
-              }
+              },
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+1-800-TASK-MASTER",
+                "contactType": "customer service",
+                "email": "support@taskmaster.com",
+                "availableLanguage": "English"
+              },
+              "sameAs": [
+                "https://twitter.com/taskmaster",
+                "https://facebook.com/taskmaster",
+                "https://linkedin.com/company/taskmaster"
+              ]
             },
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD",
               "description": "Free task management application with premium features"
+            },
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web Browser",
+            "browserRequirements": "Requires JavaScript. Requires HTML5.",
+            "softwareVersion": "2.0.0",
+            "releaseNotes": "Enhanced productivity features and improved user experience",
+            "downloadUrl": "https://taskmaster.com/download",
+            "installUrl": "https://taskmaster.com/install",
+            "updateUrl": "https://taskmaster.com/update",
+            "softwareHelp": "https://taskmaster.com/help",
+            "supportUrl": "https://taskmaster.com/support",
+            "termsOfService": "https://taskmaster.com/terms",
+            "privacyPolicy": "https://taskmaster.com/privacy"
+          })
+        }}
+      />
+
+      {/* Additional Structured Data for Organization */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "TaskMaster",
+            "alternateName": "TaskMaster Pro",
+            "description": "Leading productivity and task management platform",
+            "url": "https://taskmaster.com",
+            "logo": "https://taskmaster.com/logo.png",
+            "foundingDate": "2024",
+            "foundingLocation": {
+              "@type": "Place",
+              "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "US",
+                "addressLocality": "San Francisco",
+                "addressRegion": "CA"
+              }
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+1-800-TASK-MASTER",
+                "contactType": "customer service",
+                "email": "support@taskmaster.com",
+                "availableLanguage": "English",
+                "hoursAvailable": {
+                  "@type": "OpeningHoursSpecification",
+                  "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  "opens": "09:00",
+                  "closes": "18:00"
+                }
+              },
+              {
+                "@type": "ContactPoint",
+                "telephone": "+1-800-TASK-SALES",
+                "contactType": "sales",
+                "email": "sales@taskmaster.com",
+                "availableLanguage": "English"
+              }
+            ],
+            "sameAs": [
+              "https://twitter.com/taskmaster",
+              "https://facebook.com/taskmaster",
+              "https://linkedin.com/company/taskmaster",
+              "https://instagram.com/taskmaster",
+              "https://youtube.com/taskmaster"
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "TaskMaster Plans",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Free Plan",
+                    "description": "Basic task management features"
+                  },
+                  "price": "0",
+                  "priceCurrency": "USD"
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Pro Plan",
+                    "description": "Advanced features and team collaboration"
+                  },
+                  "price": "9.99",
+                  "priceCurrency": "USD"
+                }
+              ]
             }
+          })
+        }}
+      />
+
+      {/* FAQ Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is TaskMaster?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "TaskMaster is a powerful productivity application that helps you organize tasks, manage projects, and boost your productivity with intelligent features and seamless collaboration."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is TaskMaster free to use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, TaskMaster offers a free plan with basic features. We also have premium plans with advanced functionality for power users and teams."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use TaskMaster on mobile devices?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Absolutely! TaskMaster is fully responsive and works seamlessly on all devices including smartphones, tablets, and desktop computers."
+                }
+              }
+            ]
           })
         }}
       />
