@@ -94,7 +94,10 @@ export default function Dashboard() {
                 >
                   Add New Todo
                 </button>
-                <button className="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
+                <button
+                  onClick={() => router.push('/view-todos')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                >
                   View All Todos
                 </button>
                 <button className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200">
