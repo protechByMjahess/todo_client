@@ -172,7 +172,7 @@ export default function AddTodoForm({ onTodoAdded, onCancel }: AddTodoFormProps)
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-8 space-y-6">
-          <div className="text-red-500 mb-4">DEBUG: Form is rendering!</div>
+          {/* <div className="text-red-500 mb-4">DEBUG: Form is rendering!</div> */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
