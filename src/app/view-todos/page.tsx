@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppSelector } from '@/store/hooks';
 import Button from '@/components/ui/Button';
+import EditTodoForm from '@/components/todos/EditTodoForm';
 
 interface Todo {
   id: string;
@@ -21,10 +22,12 @@ interface Todo {
 
 export default function ViewTodosPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { accessToken, user } = useAppSelector((state) => state.auth);
   const [filterStatus, setFilterStatus] = useState<'all' | 'completed' | 'pending'>('all');
   const [filterPriority, setFilterPriority] = useState<number | 'all'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
   // Fetch todos using TanStack Query
   const { data: todos, isLoading, error, refetch } = useQuery({
@@ -54,6 +57,75 @@ export default function ViewTodosPage() {
     retry: 1,
     refetchOnWindowFocus: false,
   });
+
+  // Handle todo update
+  const handleTodoUpdate = (updatedTodo: Todo) => {
+    // Update the todos list in the cache
+    queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
+      if (!oldData) return [updatedTodo];
+      return oldData.map(todo => 
+        todo.id === updatedTodo.id ? updatedTodo : todo
+      );
+    });
+    
+    // Close the edit form
+    setEditingTodo(null);
+    
+    // Show success message (you could add a toast notification here)
+    console.log('Todo updated successfully:', updatedTodo);
+  };
+
+  // Handle edit cancel
+  const handleEditCancel = () => {
+    setEditingTodo(null);
+  };
+
+  // Handle todo completion toggle
+  const handleToggleCompletion = async (todo: Todo) => {
+    if (!accessToken) {
+      console.error('No access token available');
+      return;
+    }
+
+    try {
+      const updateData = {
+        title: todo.title,
+        description: todo.description,
+        priority: todo.priority,
+        dueDate: todo.dueDate,
+        completed: !todo.completed,
+      };
+
+      const response = await fetch(`http://localhost:3005/todos/${todo.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(updateData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update todo');
+      }
+
+      const result = await response.json();
+      
+      // Update the todos list in the cache
+      queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
+        if (!oldData) return [result];
+        return oldData.map(t => 
+          t.id === result.id ? result : t
+        );
+      });
+      
+      console.log('Todo completion toggled successfully:', result);
+    } catch (error) {
+      console.error('Error toggling todo completion:', error);
+      // You could add a toast notification here for error handling
+    }
+  };
 
   // Filter and search todos
   const filteredTodos = todos?.filter(todo => {
@@ -408,8 +480,7 @@ export default function ViewTodosPage() {
                           size="sm"
                           icon="✏️"
                           onClick={() => {
-                            // TODO: Implement edit functionality
-                            console.log('Edit todo:', todo.id);
+                            setEditingTodo(todo);
                           }}
                         >
                           Edit
@@ -419,8 +490,7 @@ export default function ViewTodosPage() {
                           size="sm"
                           icon={todo.completed ? "↩️" : "✅"}
                           onClick={() => {
-                            // TODO: Implement toggle completion functionality
-                            console.log('Toggle completion for todo:', todo.id);
+                            handleToggleCompletion(todo);
                           }}
                         >
                           {todo.completed ? 'Reopen' : 'Complete'}
@@ -433,6 +503,17 @@ export default function ViewTodosPage() {
             </div>
           )}
         </motion.div>
+
+        {/* Edit Todo Form */}
+        <AnimatePresence>
+          {editingTodo && (
+            <EditTodoForm
+              todo={editingTodo}
+              onSave={handleTodoUpdate}
+              onCancel={handleEditCancel}
+            />
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );
