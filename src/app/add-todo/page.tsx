@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import AddTodoForm from '../../components/todos/AddTodoForm';
 
 export default function AddTodoPage() {
+  const router = useRouter();
   const [showForm, setShowForm] = useState(true);
   const [createdTodos, setCreatedTodos] = useState<any[]>([]);
 
@@ -18,8 +20,8 @@ export default function AddTodoPage() {
   };
 
   const handleCancel = () => {
-    setShowForm(false);
-    setTimeout(() => setShowForm(true), 100);
+    // Navigate back to the previous route
+    router.back();
   };
 
   return (
