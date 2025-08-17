@@ -43,7 +43,7 @@ export default function ViewTodosPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   
-  // Server-side filtering state
+  // Filter state (these don't trigger API calls immediately)
   const [filterTitle, setFilterTitle] = useState('');
   const [filterDescription, setFilterDescription] = useState('');
   const [filterCompleted, setFilterCompleted] = useState<boolean | undefined>(undefined);
@@ -56,10 +56,27 @@ export default function ViewTodosPage() {
   
   // Sorting state
   const [sortBy, setSortBy] = useState<'dueDate' | 'priority' | 'createdAt' | 'title'>('dueDate');
+
+  // Filter tip state
+  const [filterTipDismissed, setFilterTipDismissed] = useState(false);
+
+  // Active filters state (these are the ones that actually get sent to the API)
+  const [activeFilters, setActiveFilters] = useState({
+    title: '',
+    description: '',
+    completed: undefined as boolean | undefined,
+    priority: 'all' as number | 'all',
+    minPriority: '' as number | '',
+    maxPriority: '' as number | '',
+    dueDate: '',
+    dueDateFrom: '',
+    dueDateTo: '',
+    sortBy: 'dueDate' as 'dueDate' | 'priority' | 'createdAt' | 'title'
+  });
   
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
-  // Build query parameters for the API
+  // Build query parameters for the API using active filters
   const buildQueryParams = () => {
     const params = new URLSearchParams();
     
@@ -68,64 +85,64 @@ export default function ViewTodosPage() {
     params.append('limit', pageSize.toString());
     
     // Text filters
-    if (filterTitle.trim()) {
-      params.append('title', filterTitle.trim());
+    if (activeFilters.title.trim()) {
+      params.append('title', activeFilters.title.trim());
     }
-    if (filterDescription.trim()) {
-      params.append('description', filterDescription.trim());
+    if (activeFilters.description.trim()) {
+      params.append('description', activeFilters.description.trim());
     }
     
     // Completion filter
-    if (filterCompleted !== undefined) {
-      params.append('completed', filterCompleted.toString());
+    if (activeFilters.completed !== undefined) {
+      params.append('completed', activeFilters.completed.toString());
     }
     
     // Priority filters
-    if (filterPriority !== 'all') {
-      params.append('priority', filterPriority.toString());
+    if (activeFilters.priority !== 'all') {
+      params.append('priority', activeFilters.priority.toString());
     } else {
-      if (filterMinPriority !== '') {
-        params.append('minPriority', filterMinPriority.toString());
+      if (activeFilters.minPriority !== '') {
+        params.append('minPriority', activeFilters.minPriority.toString());
       }
-      if (filterMaxPriority !== '') {
-        params.append('maxPriority', filterMaxPriority.toString());
+      if (activeFilters.maxPriority !== '') {
+        params.append('maxPriority', activeFilters.maxPriority.toString());
       }
     }
     
     // Due date filters
-    if (filterDueDate) {
-      params.append('dueDate', filterDueDate);
+    if (activeFilters.dueDate) {
+      params.append('dueDate', activeFilters.dueDate);
     } else {
-      if (filterDueDateFrom) {
-        params.append('dueDateFrom', filterDueDateFrom);
+      if (activeFilters.dueDateFrom) {
+        params.append('dueDateFrom', activeFilters.dueDateFrom);
       }
-      if (filterDueDateTo) {
-        params.append('dueDateTo', filterDueDateTo);
+      if (activeFilters.dueDateTo) {
+        params.append('dueDateTo', activeFilters.dueDateTo);
       }
     }
     
     // Sorting
-    params.append('sortBy', sortBy);
+    params.append('sortBy', activeFilters.sortBy);
     
     return params.toString();
   };
 
-  // Fetch todos using TanStack Query with all filters
+  // Fetch todos using TanStack Query with active filters
   const { data: paginatedTodos, isLoading, error, refetch } = useQuery({
     queryKey: [
       'todos', 
       currentPage, 
       pageSize, 
-      filterTitle, 
-      filterDescription, 
-      filterCompleted, 
-      filterPriority, 
-      filterMinPriority, 
-      filterMaxPriority, 
-      filterDueDate, 
-      filterDueDateFrom, 
-      filterDueDateTo, 
-      sortBy
+      activeFilters.title, 
+      activeFilters.description, 
+      activeFilters.completed, 
+      activeFilters.priority, 
+      activeFilters.minPriority, 
+      activeFilters.maxPriority, 
+      activeFilters.dueDate, 
+      activeFilters.dueDateFrom, 
+      activeFilters.dueDateTo, 
+      activeFilters.sortBy
     ],
     queryFn: async (): Promise<PaginatedResponse> => {
       if (!accessToken) {
@@ -157,6 +174,23 @@ export default function ViewTodosPage() {
   const todos = paginatedTodos?.data || [];
   const meta = paginatedTodos?.meta;
 
+  // Apply filters when refresh button is pressed
+  const applyFilters = () => {
+    setActiveFilters({
+      title: filterTitle,
+      description: filterDescription,
+      completed: filterCompleted,
+      priority: filterPriority,
+      minPriority: filterMinPriority,
+      maxPriority: filterMaxPriority,
+      dueDate: filterDueDate,
+      dueDateFrom: filterDueDateFrom,
+      dueDateTo: filterDueDateTo,
+      sortBy: sortBy
+    });
+    setCurrentPage(1); // Reset to first page when applying filters
+  };
+
   // Handle page change
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
@@ -170,77 +204,62 @@ export default function ViewTodosPage() {
     setCurrentPage(1); // Reset to first page when changing page size
   };
 
-  // Handle filter changes - reset to page 1
-  const handleFilterChange = () => {
-    setCurrentPage(1);
-  };
-
-  // Handle title filter change
+  // Handle title filter change (no immediate API call)
   const handleTitleFilterChange = (value: string) => {
     setFilterTitle(value);
-    handleFilterChange();
   };
 
-  // Handle description filter change
+  // Handle description filter change (no immediate API call)
   const handleDescriptionFilterChange = (value: string) => {
     setFilterDescription(value);
-    handleFilterChange();
   };
 
-  // Handle completion filter change
+  // Handle completion filter change (no immediate API call)
   const handleCompletionFilterChange = (newFilter: boolean | undefined) => {
     setFilterCompleted(newFilter);
-    handleFilterChange();
   };
 
-  // Handle priority filter change
+  // Handle priority filter change (no immediate API call)
   const handlePriorityFilterChange = (newPriority: number | 'all') => {
     setFilterPriority(newPriority);
     setFilterMinPriority('');
     setFilterMaxPriority('');
-    handleFilterChange();
   };
 
-  // Handle min priority filter change
+  // Handle min priority filter change (no immediate API call)
   const handleMinPriorityFilterChange = (value: number | '') => {
     setFilterMinPriority(value);
     setFilterPriority('all');
-    handleFilterChange();
   };
 
-  // Handle max priority filter change
+  // Handle max priority filter change (no immediate API call)
   const handleMaxPriorityFilterChange = (value: number | '') => {
     setFilterMaxPriority(value);
     setFilterPriority('all');
-    handleFilterChange();
   };
 
-  // Handle due date filter change
+  // Handle due date filter change (no immediate API call)
   const handleDueDateFilterChange = (value: string) => {
     setFilterDueDate(value);
     setFilterDueDateFrom('');
     setFilterDueDateTo('');
-    handleFilterChange();
   };
 
-  // Handle due date from filter change
+  // Handle due date from filter change (no immediate API call)
   const handleDueDateFromFilterChange = (value: string) => {
     setFilterDueDateFrom(value);
     setFilterDueDate('');
-    handleFilterChange();
   };
 
-  // Handle due date to filter change
+  // Handle due date to filter change (no immediate API call)
   const handleDueDateToFilterChange = (value: string) => {
     setFilterDueDateTo(value);
     setFilterDueDate('');
-    handleFilterChange();
   };
 
-  // Handle sort change
+  // Handle sort change (no immediate API call)
   const handleSortChange = (newSortBy: 'dueDate' | 'priority' | 'createdAt' | 'title') => {
     setSortBy(newSortBy);
-    setCurrentPage(1); // Reset to first page when sorting
   };
 
   // Clear all filters
@@ -255,12 +274,26 @@ export default function ViewTodosPage() {
     setFilterDueDateFrom('');
     setFilterDueDateTo('');
     setCurrentPage(1);
+    
+    // Also clear active filters
+    setActiveFilters({
+      title: '',
+      description: '',
+      completed: undefined,
+      priority: 'all',
+      minPriority: '',
+      maxPriority: '',
+      dueDate: '',
+      dueDateFrom: '',
+      dueDateTo: '',
+      sortBy: 'dueDate'
+    });
   };
 
   // Handle todo update
   const handleTodoUpdate = (updatedTodo: Todo) => {
     // Update the todos list in the cache
-    queryClient.setQueryData(['todos', currentPage, pageSize, filterTitle, filterDescription, filterCompleted, filterPriority, filterMinPriority, filterMaxPriority, filterDueDate, filterDueDateFrom, filterDueDateTo, sortBy], (oldData: PaginatedResponse | undefined) => {
+    queryClient.setQueryData(['todos', currentPage, pageSize, activeFilters.title, activeFilters.description, activeFilters.completed, activeFilters.priority, activeFilters.minPriority, activeFilters.maxPriority, activeFilters.dueDate, activeFilters.dueDateFrom, activeFilters.dueDateTo, activeFilters.sortBy], (oldData: PaginatedResponse | undefined) => {
       if (!oldData) return { data: [updatedTodo], meta: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } };
       return {
         ...oldData,
@@ -311,7 +344,7 @@ export default function ViewTodosPage() {
       const result = await response.json();
       
       // Update the todos list in the cache
-      queryClient.setQueryData(['todos', currentPage, pageSize, filterTitle, filterDescription, filterCompleted, filterPriority, filterMinPriority, filterMaxPriority, filterDueDate, filterDueDateFrom, filterDueDateTo, sortBy], (oldData: PaginatedResponse | undefined) => {
+      queryClient.setQueryData(['todos', currentPage, pageSize, activeFilters.title, activeFilters.description, activeFilters.completed, activeFilters.priority, activeFilters.minPriority, activeFilters.maxPriority, activeFilters.dueDate, activeFilters.dueDateFrom, activeFilters.dueDateTo, activeFilters.sortBy], (oldData: PaginatedResponse | undefined) => {
         if (!oldData) return { data: [result], meta: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } };
         return {
           ...oldData,
@@ -354,7 +387,7 @@ export default function ViewTodosPage() {
       }
       
       // Remove the todo from the cache
-      queryClient.setQueryData(['todos', currentPage, pageSize, filterTitle, filterDescription, filterCompleted, filterPriority, filterMinPriority, filterMaxPriority, filterDueDate, filterDueDateFrom, filterDueDateTo, sortBy], (oldData: PaginatedResponse | undefined) => {
+      queryClient.setQueryData(['todos', currentPage, pageSize, activeFilters.title, activeFilters.description, activeFilters.completed, activeFilters.priority, activeFilters.minPriority, activeFilters.maxPriority, activeFilters.dueDate, activeFilters.dueDateFrom, activeFilters.dueDateTo, activeFilters.sortBy], (oldData: PaginatedResponse | undefined) => {
         if (!oldData) return { data: [], meta: { page: 1, limit: 0, total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false } };
         return {
           ...oldData,
@@ -563,6 +596,21 @@ export default function ViewTodosPage() {
           transition={{ delay: 0.1 }}
           className="bg-white rounded-lg shadow-md p-6 mb-8"
         >
+          {!filterTipDismissed && (
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md relative">
+              <button
+                onClick={() => setFilterTipDismissed(true)}
+                className="absolute top-2 right-2 text-blue-400 hover:text-blue-600 transition-colors duration-200"
+                aria-label="Close tip"
+              >
+                ✕
+              </button>
+              <p className="text-sm text-blue-700 pr-6">
+                💡 <strong>Filter Tip:</strong> Set your filters below and click "Apply Filters & Refresh" to see the results. 
+                Filters won't take effect until you refresh the data.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             {/* Title Search */}
             <div>
@@ -716,28 +764,45 @@ export default function ViewTodosPage() {
                 <option value="50">50</option>
               </select>
             </div>
+          </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-end space-x-2">
-              <Button
-                onClick={() => refetch()}
-                variant="outline"
-                size="md"
-                icon="🔄"
-                fullWidth
-              >
-                Refresh
-              </Button>
-              <Button
-                onClick={clearAllFilters}
-                variant="outline"
-                size="md"
-                icon="🧹"
-                fullWidth
-              >
-                Clear Filters
-              </Button>
-            </div>
+          {/* Action Buttons - Separate Line */}
+          <div className="flex justify-center space-x-4 mt-6">
+            <Button
+              onClick={() => {
+                applyFilters();
+                refetch();
+              }}
+              variant="outline"
+              size="md"
+              icon="🔄"
+            >
+              Apply Filters & Refresh
+              {(
+                filterTitle !== activeFilters.title ||
+                filterDescription !== activeFilters.description ||
+                filterCompleted !== activeFilters.completed ||
+                filterPriority !== activeFilters.priority ||
+                filterMinPriority !== activeFilters.minPriority ||
+                filterMaxPriority !== activeFilters.maxPriority ||
+                filterDueDate !== activeFilters.dueDate ||
+                filterDueDateFrom !== activeFilters.dueDateFrom ||
+                filterDueDateTo !== activeFilters.dueDateTo ||
+                sortBy !== activeFilters.sortBy
+              ) && (
+                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  Pending
+                </span>
+              )}
+            </Button>
+            <Button
+              onClick={clearAllFilters}
+              variant="outline"
+              size="md"
+              icon="🧹"
+            >
+              Clear Filters
+            </Button>
           </div>
         </motion.div>
 
@@ -753,12 +818,12 @@ export default function ViewTodosPage() {
               <div className="text-4xl mb-4">🎯</div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">No todos found</h3>
               <p className="text-gray-500 mb-4">
-                {filterTitle || filterDescription || filterCompleted !== undefined || filterPriority !== 'all' || filterMinPriority !== '' || filterMaxPriority !== '' || filterDueDate || filterDueDateFrom || filterDueDateTo
+                {activeFilters.title || activeFilters.description || activeFilters.completed !== undefined || activeFilters.priority !== 'all' || activeFilters.minPriority !== '' || activeFilters.maxPriority !== '' || activeFilters.dueDate || activeFilters.dueDateFrom || activeFilters.dueDateTo
                   ? 'Try adjusting your filters or search terms'
                   : 'Create your first todo to get started!'
                 }
               </p>
-              {!filterTitle && !filterDescription && filterCompleted === undefined && filterPriority === 'all' && filterMinPriority === '' && filterMaxPriority === '' && !filterDueDate && !filterDueDateFrom && !filterDueDateTo && (
+              {!activeFilters.title && !activeFilters.description && activeFilters.completed === undefined && activeFilters.priority === 'all' && activeFilters.minPriority === '' && activeFilters.maxPriority === '' && !activeFilters.dueDate && !activeFilters.dueDateFrom && !activeFilters.dueDateTo && (
                 <Button
                   onClick={() => router.push('/add-todo')}
                   variant="primary"
