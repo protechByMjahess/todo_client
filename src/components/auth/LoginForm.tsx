@@ -273,7 +273,7 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
         {/* Switch to Signup */}
         <div className="mt-6 text-center">
           <p className="text-gray-600">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <button
               onClick={onSwitchToSignup}
               className="text-green-600 hover:text-green-700 font-medium hover:underline transition-colors duration-200"

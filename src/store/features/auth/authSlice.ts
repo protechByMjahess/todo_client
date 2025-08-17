@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getItem, setItem, removeItem } from '../../../utils/storage';
 
 interface User {
   id: string;
@@ -45,20 +45,20 @@ export const verifyEmail = createAsyncThunk(
       }
 
       return data;
-    } catch (error) {
+    } catch {
       return rejectWithValue('Network error');
     }
   }
 );
 
-// Async thunk for loading tokens from AsyncStorage
+// Async thunk for loading tokens from storage
 export const loadTokensFromStorage = createAsyncThunk(
   'auth/loadTokensFromStorage',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = await AsyncStorage.getItem('refreshToken');
-      const accessToken = await AsyncStorage.getItem('accessToken');
-      const userData = await AsyncStorage.getItem('user');
+      const refreshToken = await getItem('refreshToken');
+      const accessToken = await getItem('accessToken');
+      const userData = await getItem('user');
       
       if (refreshToken && accessToken && userData) {
         return {
@@ -69,7 +69,7 @@ export const loadTokensFromStorage = createAsyncThunk(
       }
       
       return rejectWithValue('No tokens found');
-    } catch (error) {
+    } catch {
       return rejectWithValue('Failed to load tokens');
     }
   }
@@ -95,7 +95,7 @@ export const login = createAsyncThunk(
       }
 
       return data;
-    } catch (error) {
+    } catch {
       return rejectWithValue('Network error');
     }
   }
@@ -121,7 +121,7 @@ export const refreshTokens = createAsyncThunk(
       }
 
       return data;
-    } catch (error) {
+    } catch {
       return rejectWithValue('Network error during token refresh');
     }
   }
@@ -146,17 +146,17 @@ export const logout = createAsyncThunk(
         return rejectWithValue(data.error || 'Logout failed');
       }
 
-      // Clear tokens from AsyncStorage
-      await AsyncStorage.removeItem('refreshToken');
-      await AsyncStorage.removeItem('accessToken');
-      await AsyncStorage.removeItem('user');
+      // Clear tokens from storage
+      await removeItem('refreshToken');
+      await removeItem('accessToken');
+      await removeItem('user');
 
       return data;
-    } catch (error) {
+    } catch {
       // Even if the API call fails, clear local tokens
-      await AsyncStorage.removeItem('refreshToken');
-      await AsyncStorage.removeItem('accessToken');
-      await AsyncStorage.removeItem('user');
+      await removeItem('refreshToken');
+      await removeItem('accessToken');
+      await removeItem('user');
       
       return rejectWithValue('Network error during logout');
     }
@@ -196,10 +196,10 @@ const authSlice = createSlice({
         state.refreshToken = action.payload.refreshToken;
         state.error = null;
         
-        // Store refreshToken in AsyncStorage
-        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
-        AsyncStorage.setItem('accessToken', action.payload.accessToken);
-        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+        // Store refreshToken in storage
+        setItem('refreshToken', action.payload.refreshToken);
+        setItem('accessToken', action.payload.accessToken);
+        setItem('user', JSON.stringify(action.payload.user));
       })
       .addCase(verifyEmail.rejected, (state, action) => {
         state.isLoading = false;
@@ -218,10 +218,10 @@ const authSlice = createSlice({
         state.refreshToken = action.payload.refreshToken;
         state.error = null;
         
-        // Store tokens in AsyncStorage
-        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
-        AsyncStorage.setItem('accessToken', action.payload.accessToken);
-        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+        // Store tokens in storage
+        setItem('refreshToken', action.payload.refreshToken);
+        setItem('accessToken', action.payload.accessToken);
+        setItem('user', JSON.stringify(action.payload.user));
       })
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
@@ -239,10 +239,10 @@ const authSlice = createSlice({
         state.refreshToken = action.payload.refreshToken;
         state.error = null;
         
-        // Update tokens in AsyncStorage
-        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
-        AsyncStorage.setItem('accessToken', action.payload.accessToken);
-        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+        // Update tokens in storage
+        setItem('refreshToken', action.payload.refreshToken);
+        setItem('accessToken', action.payload.accessToken);
+        setItem('user', JSON.stringify(action.payload.user));
       })
       .addCase(refreshTokens.rejected, (state, action) => {
         state.isLoading = false;

@@ -3,11 +3,11 @@ import { tokenRefreshService } from './tokenRefreshService';
 class HttpInterceptor {
   private isRefreshing = false;
   private failedQueue: Array<{
-    resolve: (value: any) => void;
-    reject: (reason: any) => void;
+    resolve: (value: unknown) => void;
+    reject: (reason: unknown) => void;
   }> = [];
 
-  private processQueue(error: any, token: string | null = null) {
+  private processQueue(error: unknown, token: string | null = null) {
     this.failedQueue.forEach(({ resolve, reject }) => {
       if (error) {
         reject(error);
@@ -24,23 +24,23 @@ class HttpInterceptor {
     return config;
   }
 
-  async interceptResponse(response: Response, originalRequest: RequestInit): Promise<Response> {
+  async interceptResponse(response: Response, originalRequest: RequestInit, url: string): Promise<Response> {
     // If response is 401 (Unauthorized), try to refresh token
     if (response.status === 401) {
-      return this.handleUnauthorizedResponse(response, originalRequest);
+      return this.handleUnauthorizedResponse(response, originalRequest, url);
     }
     
     return response;
   }
 
-  private async handleUnauthorizedResponse(response: Response, originalRequest: RequestInit): Promise<Response> {
+  private async handleUnauthorizedResponse(response: Response, originalRequest: RequestInit, url: string): Promise<Response> {
     // If we're already refreshing, queue this request
     if (this.isRefreshing) {
       return new Promise((resolve, reject) => {
         this.failedQueue.push({ resolve, reject });
       }).then(() => {
         // Retry the original request with new token
-        return this.retryRequest(originalRequest);
+        return this.retryRequest(originalRequest, url);
       });
     }
 
@@ -54,7 +54,7 @@ class HttpInterceptor {
         this.processQueue(null, 'token_refreshed');
         
         // Retry the original request with new token
-        return this.retryRequest(originalRequest);
+        return this.retryRequest(originalRequest, url);
       } else {
         this.processQueue(new Error('Token refresh failed'), null);
         throw new Error('Token refresh failed');
@@ -67,9 +67,9 @@ class HttpInterceptor {
     }
   }
 
-  private async retryRequest(originalRequest: RequestInit): Promise<Response> {
+  private async retryRequest(originalRequest: RequestInit, url: string): Promise<Response> {
     // Get the fresh access token
-    const state = (window as any).__REDUX_STORE__?.getState();
+    const state = (window as { __REDUX_STORE__?: { getState: () => { auth?: { accessToken?: string } } } }).__REDUX_STORE__?.getState();
     const accessToken = state?.auth?.accessToken;
     
     if (!accessToken) {
@@ -91,14 +91,14 @@ class HttpInterceptor {
     }
 
     // Retry the request
-    return fetch(originalRequest.url as string, newRequest);
+    return fetch(url, newRequest);
   }
 
   // Method to create an authenticated fetch function
   createAuthenticatedFetch() {
     return async (url: string, options: RequestInit = {}) => {
       // Add authorization header if token exists
-      const state = (window as any).__REDUX_STORE__?.getState();
+      const state = (window as { __REDUX_STORE__?: { getState: () => { auth?: { accessToken?: string } } } }).__REDUX_STORE__?.getState();
       const accessToken = state?.auth?.accessToken;
       
       if (accessToken) {
@@ -116,7 +116,7 @@ class HttpInterceptor {
         const response = await fetch(url, interceptedOptions);
         
         // Intercept response
-        return await this.interceptResponse(response, interceptedOptions);
+        return await this.interceptResponse(response, interceptedOptions, url);
       } catch (error) {
         // If it's a network error, check if token is expiring soon
         if (tokenRefreshService.isTokenExpiringSoon()) {

@@ -108,7 +108,7 @@ export default function Dashboard() {
               Welcome to Your Dashboard! 🎉
             </h1>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Your account has been successfully verified. You're now ready to start organizing your tasks and boosting your productivity.
+              Your account has been successfully verified. You&apos;re now ready to start organizing your tasks and boosting your productivity.
             </p>
           </div>
 

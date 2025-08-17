@@ -227,7 +227,7 @@ export default function EmailVerificationForm({
         {/* Resend Code Section */}
         <div className="mt-8 pt-6 border-t border-gray-200">
           <div className="text-center">
-            <p className="text-gray-600 mb-3">Didn't receive the code?</p>
+            <p className="text-gray-600 mb-3">Didn&apos;t receive the code?</p>
             
             {/* Resend Message */}
             {resendMessage && (
@@ -285,7 +285,7 @@ export default function EmailVerificationForm({
 
       {/* Bottom Info */}
       <div className="mt-8 text-center">
-        <p className="text-sm text-gray-500 mb-3">Check your spam folder if you don't see the email</p>
+        <p className="text-sm text-gray-500 mb-3">Check your spam folder if you don&apos;t see the email</p>
         <div className="flex items-center justify-center space-x-6 opacity-60">
           <span className="text-gray-400 font-semibold">Gmail</span>
           <span className="text-gray-400 font-semibold">Outlook</span>

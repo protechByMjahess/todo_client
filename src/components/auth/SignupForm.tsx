@@ -147,7 +147,7 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
             <span className="text-white text-2xl font-bold">✓</span>
           </motion.div>
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Get Started Today</h2>
-          <p className="text-gray-600">Join millions who've transformed their productivity</p>
+          <p className="text-gray-600">Join millions who&apos;ve transformed their productivity</p>
         </div>
 
         {/* Form */}
