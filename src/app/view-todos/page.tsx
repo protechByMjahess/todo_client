@@ -123,6 +123,44 @@ export default function ViewTodosPage() {
     }
   };
 
+  // Handle todo deletion
+  const handleDeleteTodo = async (todo: Todo) => {
+    if (!accessToken) {
+      console.error('No access token available');
+      return;
+    }
+
+    // Confirm deletion with user
+    if (!confirm(`Are you sure you want to delete "${todo.title}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:3005/todos/${todo.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete todo');
+      }
+      
+      // Remove the todo from the cache
+      queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
+        if (!oldData) return [];
+        return oldData.filter(t => t.id !== todo.id);
+      });
+      
+      console.log('Todo deleted successfully:', todo.id);
+    } catch (error) {
+      console.error('Error deleting todo:', error);
+      // You could add a toast notification here for error handling
+    }
+  };
+
   // Filter and search todos
   const filteredTodos = todos?.filter(todo => {
     // Status filter
@@ -490,6 +528,16 @@ export default function ViewTodosPage() {
                           }}
                         >
                           {todo.completed ? 'Reopen' : 'Complete'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon="🗑️"
+                          onClick={() => {
+                            handleDeleteTodo(todo);
+                          }}
+                        >
+                          Delete
                         </Button>
                       </div>
                     </div>
