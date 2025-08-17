@@ -89,10 +89,6 @@ export default function ViewTodosPage() {
 
     try {
       const updateData = {
-        title: todo.title,
-        description: todo.description,
-        priority: todo.priority,
-        dueDate: todo.dueDate,
         completed: !todo.completed,
       };
 
