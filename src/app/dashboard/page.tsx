@@ -4,12 +4,19 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { loadTokensFromStorage } from '@/store/features/auth/authSlice';
+import { loadTokensFromStorage, logout } from '@/store/features/auth/authSlice';
 
 export default function Dashboard() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { user, isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
+  const { user, isAuthenticated, isLoading, accessToken } = useAppSelector((state) => state.auth);
+
+  const handleLogout = async () => {
+    if (accessToken) {
+      await dispatch(logout(accessToken));
+      router.push('/');
+    }
+  };
 
   useEffect(() => {
     // Load tokens from AsyncStorage on component mount
@@ -55,13 +62,21 @@ export default function Dashboard() {
             
             <div className="flex items-center space-x-4">
               <div className="text-sm text-gray-600">
-                Welcome back, <span className="font-semibold text-gray-900">{user?.name}</span>
+                Welcome back, <span className="text-gray-900 font-semibold">{user?.name}</span>
               </div>
               <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
                 <span className="text-gray-600 text-sm font-medium">
                   {user?.name?.charAt(0).toUpperCase()}
                 </span>
               </div>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleLogout}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
+              >
+                Logout
+              </motion.button>
             </div>
           </div>
         </div>

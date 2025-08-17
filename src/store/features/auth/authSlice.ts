@@ -75,6 +75,42 @@ export const loadTokensFromStorage = createAsyncThunk(
   }
 );
 
+// Async thunk for logout
+export const logout = createAsyncThunk(
+  'auth/logout',
+  async (accessToken: string, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ accessToken }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.error || 'Logout failed');
+      }
+
+      // Clear tokens from AsyncStorage
+      await AsyncStorage.removeItem('refreshToken');
+      await AsyncStorage.removeItem('accessToken');
+      await AsyncStorage.removeItem('user');
+
+      return data;
+    } catch (error) {
+      // Even if the API call fails, clear local tokens
+      await AsyncStorage.removeItem('refreshToken');
+      await AsyncStorage.removeItem('accessToken');
+      await AsyncStorage.removeItem('user');
+      
+      return rejectWithValue('Network error during logout');
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -131,6 +167,26 @@ const authSlice = createSlice({
       .addCase(loadTokensFromStorage.rejected, (state) => {
         state.isLoading = false;
         state.isAuthenticated = false;
+      })
+      // Logout
+      .addCase(logout.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.isLoading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.accessToken = null;
+        state.refreshToken = null;
+        state.error = null;
+      })
+      .addCase(logout.rejected, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.accessToken = null;
+        state.refreshToken = null;
+        state.error = action.payload as string;
       });
   },
 });
