@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmailVerificationForm from './EmailVerificationForm';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
 
 interface SignupFormData {
   name: string;
@@ -21,7 +23,6 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
     password: '',
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<SignupFormData>>({});
   const [showVerification, setShowVerification] = useState(false);
   const [signupEmail, setSignupEmail] = useState('');
@@ -153,151 +154,75 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Name Field */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-              Full Name
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                id="name"
-                value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                  errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-blue-400'
-                }`}
-                placeholder="Enter your full name"
-              />
-              {formData.name && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            {errors.name && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1"
-              >
-                {errors.name}
-              </motion.p>
-            )}
-          </div>
+          <Input
+            id="name"
+            label="Full Name"
+            type="text"
+            value={formData.name}
+            onChange={(value) => handleInputChange('name', value)}
+            placeholder="Enter your full name"
+            error={errors.name}
+            required
+            showValidation={true}
+          />
 
           {/* Email Field */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              Email Address
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                id="email"
-                value={formData.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                  errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-blue-400'
-                }`}
-                placeholder="your@email.com"
-              />
-              {formData.email && !errors.email && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            {errors.email && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1"
-              >
-                {errors.email}
-              </motion.p>
-            )}
-          </div>
+          <Input
+            id="email"
+            label="Email Address"
+            type="email"
+            value={formData.email}
+            onChange={(value) => handleInputChange('email', value)}
+            placeholder="your@email.com"
+            error={errors.email}
+            required
+            showValidation={true}
+          />
 
           {/* Password Field */}
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                value={formData.password}
-                onChange={(e) => handleInputChange('password', e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                  errors.password ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-blue-400'
-                }`}
-                placeholder="Create a strong password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-              >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
-              </button>
-            </div>
-            {errors.password && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1"
-              >
-                {errors.password}
-              </motion.p>
-            )}
-            
-            {/* Password Strength Indicator */}
-            {formData.password && !errors.password && (
-              <div className="mt-2">
-                <div className="flex space-x-1">
-                  {['Weak', 'Fair', 'Good', 'Strong'].map((strength, index) => {
-                    const isActive = index < Math.min(Math.floor(formData.password.length / 2), 4);
-                    return (
-                      <div
-                        key={strength}
-                        className={`h-2 flex-1 rounded-full transition-all duration-300 ${
-                          isActive ? 'bg-green-500' : 'bg-gray-200'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-gray-500 mt-1">Password strength: {formData.password.length >= 8 ? 'Strong' : 'Weak'}</p>
+          <Input
+            id="password"
+            label="Password"
+            type="password"
+            value={formData.password}
+            onChange={(value) => handleInputChange('password', value)}
+            placeholder="Create a strong password"
+            error={errors.password}
+            required
+          />
+          
+          {/* Password Strength Indicator */}
+          {formData.password && !errors.password && (
+            <div className="mt-2">
+              <div className="flex space-x-1">
+                {['Weak', 'Fair', 'Good', 'Strong'].map((strength, index) => {
+                  const isActive = index < Math.min(Math.floor(formData.password.length / 2), 4);
+                  return (
+                    <div
+                      key={strength}
+                      className={`h-2 flex-1 rounded-full transition-all duration-300 ${
+                        isActive ? 'bg-green-500' : 'bg-gray-200'
+                      }`}
+                    />
+                  );
+                })}
               </div>
-            )}
-          </div>
+              <p className="text-xs text-gray-500 mt-1">Password strength: {formData.password.length >= 8 ? 'Strong' : 'Weak'}</p>
+            </div>
+          )}
 
           {/* Submit Button */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <Button
             type="submit"
-            disabled={isLoading}
-            className={`w-full py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200 ${
-              isLoading
-                ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl'
-            }`}
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isLoading}
+            loadingText="Creating Account..."
+            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                <span>Creating Account...</span>
-              </div>
-            ) : (
-              'Create Free Account'
-            )}
-          </motion.button>
+            Create Free Account
+          </Button>
         </form>
 
         {/* Trust Indicators */}
@@ -322,12 +247,14 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
         <div className="mt-6 text-center">
           <p className="text-gray-600">
             Already have an account?{' '}
-            <button
+            <Button
+              type="button"
+              variant="ghost"
               onClick={onSwitchToLogin}
-              className="text-blue-600 hover:text-blue-700 font-medium hover:underline transition-colors duration-200"
+              className="text-blue-600 hover:text-blue-700 p-0 h-auto"
             >
               Sign in here
-            </button>
+            </Button>
           </p>
         </div>
       </div>

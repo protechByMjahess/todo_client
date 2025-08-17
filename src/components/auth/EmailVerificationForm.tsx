@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { verifyEmail } from '@/store/features/auth/authSlice';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
 
 interface EmailVerificationFormProps {
   email: string;
@@ -159,69 +161,40 @@ export default function EmailVerificationForm({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Verification Code Field */}
-          <div>
-            <label htmlFor="verificationCode" className="block text-sm font-medium text-gray-700 mb-2">
-              Verification Code
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                id="verificationCode"
-                value={verificationCode}
-                onChange={(e) => handleCodeChange(e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent transition-all duration-200 text-center text-2xl font-mono tracking-widest ${
-                  error ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-yellow-400'
-                }`}
-                placeholder="000000"
-                maxLength={6}
-              />
-              {verificationCode && verificationCode.length === 6 && !error && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            {error && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1 text-center"
-              >
-                {error}
-              </motion.p>
-            )}
-            
-            {/* Code Input Hints */}
-            <div className="mt-2 text-center">
-              <p className="text-xs text-gray-500">
-                Enter the 6-digit code from your email
-              </p>
-            </div>
+          <Input
+            id="verificationCode"
+            label="Verification Code"
+            type="text"
+            value={verificationCode}
+            onChange={(value) => handleCodeChange(value)}
+            placeholder="000000"
+            error={error}
+            required
+            maxLength={6}
+            showValidation={true}
+            className="text-center text-2xl font-mono tracking-widest"
+          />
+          
+          {/* Code Input Hints */}
+          <div className="mt-2 text-center">
+            <p className="text-xs text-gray-500">
+              Enter the 6-digit code from your email
+            </p>
           </div>
 
           {/* Submit Button */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <Button
             type="submit"
-            disabled={isLoading || verificationCode.length !== 6}
-            className={`w-full py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200 ${
-              isLoading || verificationCode.length !== 6
-                ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 shadow-lg hover:shadow-xl'
-            }`}
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isLoading}
+            loadingText="Verifying..."
+            disabled={verificationCode.length !== 6}
+            className="bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700"
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                <span>Verifying...</span>
-              </div>
-            ) : (
-              'Verify Email'
-            )}
-          </motion.button>
+            Verify Email
+          </Button>
         </form>
 
         {/* Resend Code Section */}
@@ -245,17 +218,16 @@ export default function EmailVerificationForm({
             )}
             
             {canResend ? (
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+              <Button
+                type="button"
+                variant="ghost"
                 onClick={handleResendCode}
-                disabled={isResending}
-                className={`text-yellow-600 hover:text-yellow-700 font-medium hover:underline transition-colors duration-200 ${
-                  isResending ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
+                loading={isResending}
+                loadingText="Resending..."
+                className="text-yellow-600 hover:text-yellow-700"
               >
-                {isResending ? 'Resending...' : 'Resend verification code'}
-              </motion.button>
+                Resend verification code
+              </Button>
             ) : (
               <p className="text-gray-500 text-sm">
                 Resend available in {countdown} seconds
