@@ -20,24 +20,68 @@ interface Todo {
   priority: number;
 }
 
+interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+interface PaginatedResponse {
+  data: Todo[];
+  meta: PaginationMeta;
+}
+
 export default function ViewTodosPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { accessToken, user } = useAppSelector((state) => state.auth);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'completed' | 'pending'>('all');
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  
+  // Filtering state
+  const [filterCompleted, setFilterCompleted] = useState<boolean | undefined>(undefined);
   const [filterPriority, setFilterPriority] = useState<number | 'all'>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Sorting state
+  const [sortBy, setSortBy] = useState<'dueDate' | 'priority' | 'createdAt'>('dueDate');
+  
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
 
-  // Fetch todos using TanStack Query
-  const { data: todos, isLoading, error, refetch } = useQuery({
-    queryKey: ['todos'],
-    queryFn: async (): Promise<Todo[]> => {
+  // Build query parameters for the API
+  const buildQueryParams = () => {
+    const params = new URLSearchParams();
+    
+    // Pagination
+    params.append('page', currentPage.toString());
+    params.append('limit', pageSize.toString());
+    
+    // Filtering
+    if (filterCompleted !== undefined) {
+      params.append('completed', filterCompleted.toString());
+    }
+    
+    // Sorting
+    params.append('sortBy', sortBy);
+    
+    return params.toString();
+  };
+
+  // Fetch todos using TanStack Query with pagination
+  const { data: paginatedTodos, isLoading, error, refetch } = useQuery({
+    queryKey: ['todos', currentPage, pageSize, filterCompleted, sortBy],
+    queryFn: async (): Promise<PaginatedResponse> => {
       if (!accessToken) {
         throw new Error('No access token available');
       }
 
-      const response = await fetch('http://localhost:3005/todos', {
+      const queryParams = buildQueryParams();
+      const response = await fetch(`http://localhost:3005/todos?${queryParams}`, {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
@@ -58,14 +102,61 @@ export default function ViewTodosPage() {
     refetchOnWindowFocus: false,
   });
 
+  const todos = paginatedTodos?.data || [];
+  const meta = paginatedTodos?.meta;
+
+  // Filter todos by priority and search (client-side filtering for these)
+  const filteredTodos = todos.filter(todo => {
+    // Priority filter
+    if (filterPriority !== 'all' && todo.priority !== filterPriority) {
+      return false;
+    }
+    
+    // Search filter
+    if (searchTerm && !todo.title.toLowerCase().includes(searchTerm.toLowerCase()) && 
+        !todo.description.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return false;
+    }
+    
+    return true;
+  });
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    // Scroll to top when page changes
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Handle page size change
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize);
+    setCurrentPage(1); // Reset to first page when changing page size
+  };
+
+  // Handle filter changes
+  const handleFilterChange = (newFilter: boolean | undefined) => {
+    setFilterCompleted(newFilter);
+    setCurrentPage(1); // Reset to first page when filtering
+  };
+
+  // Handle sort change
+  const handleSortChange = (newSortBy: 'dueDate' | 'priority' | 'createdAt') => {
+    setSortBy(newSortBy);
+    setCurrentPage(1); // Reset to first page when sorting
+  };
+
   // Handle todo update
   const handleTodoUpdate = (updatedTodo: Todo) => {
     // Update the todos list in the cache
-    queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
-      if (!oldData) return [updatedTodo];
-      return oldData.map(todo => 
-        todo.id === updatedTodo.id ? updatedTodo : todo
-      );
+    queryClient.setQueryData(['todos', currentPage, pageSize, filterCompleted, sortBy], (oldData: PaginatedResponse | undefined) => {
+      if (!oldData) return { data: [updatedTodo], meta: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } };
+      return {
+        ...oldData,
+        data: oldData.data.map(todo => 
+          todo.id === updatedTodo.id ? updatedTodo : todo
+        )
+      };
     });
     
     // Close the edit form
@@ -109,11 +200,14 @@ export default function ViewTodosPage() {
       const result = await response.json();
       
       // Update the todos list in the cache
-      queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
-        if (!oldData) return [result];
-        return oldData.map(t => 
-          t.id === result.id ? result : t
-        );
+      queryClient.setQueryData(['todos', currentPage, pageSize, filterCompleted, sortBy], (oldData: PaginatedResponse | undefined) => {
+        if (!oldData) return { data: [result], meta: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } };
+        return {
+          ...oldData,
+          data: oldData.data.map(t => 
+            t.id === result.id ? result : t
+          )
+        };
       });
       
       console.log('Todo completion toggled successfully:', result);
@@ -149,9 +243,16 @@ export default function ViewTodosPage() {
       }
       
       // Remove the todo from the cache
-      queryClient.setQueryData(['todos'], (oldData: Todo[] | undefined) => {
-        if (!oldData) return [];
-        return oldData.filter(t => t.id !== todo.id);
+      queryClient.setQueryData(['todos', currentPage, pageSize, filterCompleted, sortBy], (oldData: PaginatedResponse | undefined) => {
+        if (!oldData) return { data: [], meta: { page: 1, limit: 0, total: 0, totalPages: 0, hasNextPage: false, hasPrevPage: false } };
+        return {
+          ...oldData,
+          data: oldData.data.filter(t => t.id !== todo.id),
+          meta: {
+            ...oldData.meta,
+            total: oldData.meta.total - 1
+          }
+        };
       });
       
       console.log('Todo deleted successfully:', todo.id);
@@ -160,24 +261,6 @@ export default function ViewTodosPage() {
       // You could add a toast notification here for error handling
     }
   };
-
-  // Filter and search todos
-  const filteredTodos = todos?.filter(todo => {
-    // Status filter
-    if (filterStatus === 'completed' && !todo.completed) return false;
-    if (filterStatus === 'pending' && todo.completed) return false;
-    
-    // Priority filter
-    if (filterPriority !== 'all' && todo.priority !== filterPriority) return false;
-    
-    // Search filter
-    if (searchTerm && !todo.title.toLowerCase().includes(searchTerm.toLowerCase()) && 
-        !todo.description.toLowerCase().includes(searchTerm.toLowerCase())) {
-      return false;
-    }
-    
-    return true;
-  }) || [];
 
   // Priority options
   const priorityOptions = [
@@ -190,8 +273,8 @@ export default function ViewTodosPage() {
   // Status options
   const statusOptions = [
     { value: 'all', label: 'All Status' },
-    { value: 'pending', label: '⏳ Pending' },
-    { value: 'completed', label: '✅ Completed' },
+    { value: 'false', label: '⏳ Pending' },
+    { value: 'true', label: '✅ Completed' },
   ];
 
   const getPriorityColor = (priority: number) => {
@@ -314,7 +397,7 @@ export default function ViewTodosPage() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Todos</p>
-                <p className="text-2xl font-semibold text-gray-900">{todos?.length || 0}</p>
+                <p className="text-2xl font-semibold text-gray-900">{meta?.total || 0}</p>
               </div>
             </div>
           </div>
@@ -327,7 +410,7 @@ export default function ViewTodosPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Completed</p>
                 <p className="text-2xl font-semibold text-gray-900">
-                  {todos?.filter(t => t.completed).length || 0}
+                  {isLoading ? '...' : todos.filter(t => t.completed).length}
                 </p>
               </div>
             </div>
@@ -341,7 +424,7 @@ export default function ViewTodosPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Pending</p>
                 <p className="text-2xl font-semibold text-gray-900">
-                  {todos?.filter(t => !t.completed).length || 0}
+                  {isLoading ? '...' : todos.filter(t => !t.completed).length}
                 </p>
               </div>
             </div>
@@ -355,7 +438,7 @@ export default function ViewTodosPage() {
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Overdue</p>
                 <p className="text-2xl font-semibold text-gray-900">
-                  {todos?.filter(t => isOverdue(t.dueDate)).length || 0}
+                  {isLoading ? '...' : todos.filter(t => isOverdue(t.dueDate)).length}
                 </p>
               </div>
             </div>
@@ -386,8 +469,8 @@ export default function ViewTodosPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
               <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as 'all' | 'completed' | 'pending')}
+                value={filterCompleted === undefined ? 'all' : filterCompleted ? 'true' : 'false'}
+                onChange={(e) => handleFilterChange(e.target.value === 'all' ? undefined : e.target.value === 'true')}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {statusOptions.map((option) => (
@@ -411,6 +494,35 @@ export default function ViewTodosPage() {
                     {option.label}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            {/* Sort By */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+              <select
+                value={sortBy}
+                onChange={(e) => handleSortChange(e.target.value as 'dueDate' | 'priority' | 'createdAt')}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="dueDate">Due Date (Newest First)</option>
+                <option value="priority">Priority (Low to High)</option>
+                <option value="createdAt">Creation Date (Newest First)</option>
+              </select>
+            </div>
+
+            {/* Page Size */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Page Size</label>
+              <select
+                value={pageSize}
+                onChange={(e) => handlePageSizeChange(parseInt(e.target.value))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
               </select>
             </div>
 
@@ -441,12 +553,12 @@ export default function ViewTodosPage() {
               <div className="text-4xl mb-4">🎯</div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">No todos found</h3>
               <p className="text-gray-500 mb-4">
-                {searchTerm || filterStatus !== 'all' || filterPriority !== 'all' 
+                {searchTerm || filterCompleted !== undefined || filterPriority !== 'all' 
                   ? 'Try adjusting your filters or search terms'
                   : 'Create your first todo to get started!'
                 }
               </p>
-              {!searchTerm && filterStatus === 'all' && filterPriority === 'all' && (
+              {!searchTerm && filterCompleted === undefined && filterPriority === 'all' && (
                 <Button
                   onClick={() => router.push('/add-todo')}
                   variant="primary"
@@ -547,6 +659,75 @@ export default function ViewTodosPage() {
             </div>
           )}
         </motion.div>
+
+        {/* Pagination */}
+        {meta && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-8 bg-white rounded-lg shadow-md border border-gray-100 p-6"
+          >
+            <div className="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+              {/* Page Info */}
+              <div className="text-sm text-gray-600">
+                Showing {((meta.page - 1) * meta.limit) + 1} to {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} todos
+              </div>
+              
+              {/* Pagination Controls */}
+              <div className="flex items-center space-x-2">
+                <Button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  variant="outline"
+                  size="sm"
+                  icon="⬅️"
+                  disabled={!meta.hasPrevPage || isLoading}
+                >
+                  Previous
+                </Button>
+                
+                <div className="flex items-center space-x-1">
+                  {Array.from({ length: Math.min(5, meta.totalPages) }, (_, i) => {
+                    let pageNum;
+                    if (meta.totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= meta.totalPages - 2) {
+                      pageNum = meta.totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                    
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`w-8 h-8 rounded-md text-sm font-medium transition-colors duration-200 ${
+                          pageNum === currentPage
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                        disabled={isLoading}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                <Button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  variant="outline"
+                  size="sm"
+                  icon="➡️"
+                  disabled={!meta.hasNextPage || isLoading}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
 
         {/* Edit Todo Form */}
         <AnimatePresence>
