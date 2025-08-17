@@ -1,7 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { login } from '@/store/features/auth/authSlice';
 
 interface LoginFormData {
   email: string;
@@ -13,11 +16,14 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { isLoading, error: authError, isAuthenticated } = useAppSelector((state) => state.auth);
+  
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: '',
   });
-  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
   const [successMessage, setSuccessMessage] = useState('');
@@ -44,22 +50,20 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
     
     if (!validateForm()) return;
     
-    setIsLoading(true);
     setErrors({});
     
-    try {
-      // This would be replaced with actual login API call
-      // For now, simulate a successful login
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
+    // Dispatch the login action
+    const result = await dispatch(login({
+      email: formData.email,
+      password: formData.password,
+    }));
+    
+    // Check if login was successful
+    if (login.fulfilled.match(result)) {
       setSuccessMessage('Welcome back! Redirecting to dashboard... 🚀');
-      setTimeout(() => setSuccessMessage(''), 3000);
-      
-      // Here you would typically redirect to dashboard or set auth state
-    } catch (error) {
-      setErrors({ email: 'Login failed. Please check your credentials.' });
-    } finally {
-      setIsLoading(false);
+      // Navigation will be handled by the useEffect below
+    } else if (login.rejected.match(result)) {
+      setErrors({ email: result.payload as string || 'Login failed. Please check your credentials.' });
     }
   };
 
@@ -69,6 +73,13 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
   };
+
+  // Navigate to dashboard after successful login
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, router]);
 
   return (
     <motion.div

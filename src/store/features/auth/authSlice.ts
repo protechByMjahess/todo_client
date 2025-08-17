@@ -75,6 +75,32 @@ export const loadTokensFromStorage = createAsyncThunk(
   }
 );
 
+// Async thunk for login
+export const login = createAsyncThunk(
+  'auth/login',
+  async ({ email, password }: { email: string; password: string }, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.error || 'Login failed');
+      }
+
+      return data;
+    } catch (error) {
+      return rejectWithValue('Network error');
+    }
+  }
+);
+
 // Async thunk for logout
 export const logout = createAsyncThunk(
   'auth/logout',
@@ -150,6 +176,28 @@ const authSlice = createSlice({
         AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
       })
       .addCase(verifyEmail.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Login
+      .addCase(login.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+        state.error = null;
+        
+        // Store tokens in AsyncStorage
+        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
+        AsyncStorage.setItem('accessToken', action.payload.accessToken);
+        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+      })
+      .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })
