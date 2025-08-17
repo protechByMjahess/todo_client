@@ -9,6 +9,7 @@ interface TodoItemProps {
   index: number;
   onEdit: (todo: Todo) => void;
   onToggleCompletion: (todo: Todo) => void;
+  onPin: (todo: Todo) => void;
   onDelete: (todo: Todo) => void;
   isOverdue: (dueDate: string) => boolean;
 }
@@ -18,6 +19,7 @@ export default function TodoItem({
   index,
   onEdit,
   onToggleCompletion,
+  onPin,
   onDelete,
   isOverdue
 }: TodoItemProps) {
@@ -79,6 +81,11 @@ export default function TodoItem({
                 🚨 Overdue
               </span>
             )}
+            {todo.isPinned && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                📌 Pinned
+              </span>
+            )}
           </div>
           
           <p className={`text-sm sm:text-base text-gray-600 mb-2 sm:mb-3 ${
@@ -107,6 +114,16 @@ export default function TodoItem({
             >
               <span className="hidden sm:inline">Edit</span>
               <span className="sm:hidden">✏️</span>
+            </Button>
+            <Button
+              variant={todo.isPinned ? "primary" : "outline"}
+              size="sm"
+              icon={todo.isPinned ? "📌" : "📍"}
+              onClick={() => onPin(todo)}
+              className="w-full sm:w-auto"
+            >
+              <span className="hidden sm:inline">{todo.isPinned ? 'Unpin' : 'Pin'}</span>
+              <span className="sm:hidden">{todo.isPinned ? '📌' : '📍'}</span>
             </Button>
             <Button
               variant={todo.completed ? "outline" : "primary"}

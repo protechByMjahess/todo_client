@@ -85,6 +85,7 @@ export default function AddTodoForm({ onTodoAdded, onCancel }: AddTodoFormProps)
         description: formData.description.trim(),
         dueDate: new Date(formData.dueDate).toISOString(),
         completed: false,
+        isPinned: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         userId: user.id,

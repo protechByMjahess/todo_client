@@ -337,6 +337,61 @@ export default function ViewTodosClient() {
     }
   };
 
+  // Handle todo pin toggle
+  const handleTodoPin = async (todo: Todo) => {
+    if (!accessToken) {
+      console.error('No access token available');
+      return;
+    }
+
+    // Check if trying to pin and already have 3 pinned tasks
+    if (!todo.isPinned) {
+      const currentPinnedCount = todos.filter(t => t.isPinned).length;
+      if (currentPinnedCount >= 3) {
+        alert('You can only pin a maximum of 3 tasks. Please unpin another task first.');
+        return;
+      }
+    }
+
+    try {
+      const updateData = {
+        isPinned: !todo.isPinned,
+      };
+
+      const response = await fetch(`http://localhost:3005/todos/${todo.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(updateData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update todo');
+      }
+
+      const result = await response.json();
+      
+      // Update the todos list in the cache
+      queryClient.setQueryData(['todos', currentPage, pageSize, activeFilters.title, activeFilters.description, activeFilters.completed, activeFilters.priority, activeFilters.minPriority, activeFilters.maxPriority, activeFilters.dueDate, activeFilters.dueDateFrom, activeFilters.dueDateTo, activeFilters.sortBy], (oldData: PaginatedResponse | undefined) => {
+        if (!oldData) return { data: [result], meta: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false } };
+        return {
+          ...oldData,
+          data: oldData.data.map(t => 
+            t.id === result.id ? result : t
+          )
+        };
+      });
+      
+      console.log('Todo pin toggled successfully:', result);
+    } catch (error) {
+      console.error('Error toggling todo pin:', error);
+      // You could add a toast notification here for error handling
+    }
+  };
+
   // Handle todo deletion
   const handleDeleteTodo = async (todo: Todo) => {
     if (!accessToken) {
@@ -487,7 +542,7 @@ export default function ViewTodosClient() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-6"
+            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6"
           >
             <article className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
               <div className="flex items-center">
@@ -538,6 +593,20 @@ export default function ViewTodosClient() {
                   <p className="text-xs sm:text-sm font-medium text-gray-600">Overdue</p>
                   <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">
                     {isLoading ? '...' : todos.filter(t => isOverdue(t.dueDate)).length}
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
+              <div className="flex items-center">
+                <div className="p-1.5 sm:p-2 bg-purple-100 rounded-lg">
+                  <span className="text-purple-600 text-lg sm:text-xl" aria-hidden="true">📌</span>
+                </div>
+                <div className="ml-2 sm:ml-3 lg:ml-4">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600">Pinned</p>
+                  <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">
+                    {isLoading ? '...' : todos.filter(t => t.isPinned).length}/3
                   </p>
                 </div>
               </div>
@@ -790,6 +859,7 @@ export default function ViewTodosClient() {
             todos={todos}
             onEdit={setEditingTodo}
             onToggleCompletion={handleToggleCompletion}
+            onPin={handleTodoPin}
             onDelete={handleDeleteTodo}
             isOverdue={isOverdue}
             emptyMessage={

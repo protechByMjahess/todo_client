@@ -8,6 +8,7 @@ interface TodoListProps {
   todos: Todo[];
   onEdit: (todo: Todo) => void;
   onToggleCompletion: (todo: Todo) => void;
+  onPin: (todo: Todo) => void;
   onDelete: (todo: Todo) => void;
   isOverdue: (dueDate: string) => boolean;
   emptyMessage?: string;
@@ -18,6 +19,7 @@ export default function TodoList({
   todos,
   onEdit,
   onToggleCompletion,
+  onPin,
   onDelete,
   isOverdue,
   emptyMessage = "No todos found",
@@ -52,6 +54,7 @@ export default function TodoList({
             index={index}
             onEdit={onEdit}
             onToggleCompletion={onToggleCompletion}
+            onPin={onPin}
             onDelete={onDelete}
             isOverdue={isOverdue}
           />

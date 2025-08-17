@@ -22,6 +22,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
     priority: todo.priority.toString(),
     dueDate: todo.dueDate.slice(0, 16), // Format for datetime-local input
     completed: todo.completed,
+    isPinned: todo.isPinned,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -81,6 +82,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
         priority: parseInt(formData.priority),
         dueDate: new Date(formData.dueDate).toISOString(),
         completed: formData.completed,
+        isPinned: formData.isPinned,
       };
 
       const response = await fetch(`http://localhost:3005/todos/${todo.id}`, {
@@ -234,6 +236,24 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   />
                   <span className="ml-2 text-gray-700">Mark as completed</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Pin Status */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Pin Status
+              </label>
+              <div className="flex items-center space-x-4">
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={formData.isPinned}
+                    onChange={(e) => handleInputChange('isPinned', e.target.checked)}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
+                  <span className="ml-2 text-gray-700">Pin this task</span>
                 </label>
               </div>
             </div>

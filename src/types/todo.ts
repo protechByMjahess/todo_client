@@ -4,6 +4,7 @@ export interface Todo {
   description: string;
   dueDate: string;
   completed: boolean;
+  isPinned: boolean;
   createdAt: string;
   updatedAt: string;
   userId: string;
