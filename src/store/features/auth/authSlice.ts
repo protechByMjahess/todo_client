@@ -163,6 +163,32 @@ export const logout = createAsyncThunk(
   }
 );
 
+// Async thunk for initial token validation and refresh
+export const validateAndRefreshTokens = createAsyncThunk(
+  'auth/validateAndRefreshTokens',
+  async ({ email, refreshToken }: { email: string; refreshToken: string }, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/auth/refresh-token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, refreshToken }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.error || 'Token validation failed');
+      }
+
+      return data;
+    } catch {
+      return rejectWithValue('Network error during token validation');
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -239,7 +265,7 @@ const authSlice = createSlice({
         state.refreshToken = action.payload.refreshToken;
         state.error = null;
         
-        // Update tokens in storage
+        // Store tokens in storage
         setItem('refreshToken', action.payload.refreshToken);
         setItem('accessToken', action.payload.accessToken);
         setItem('user', JSON.stringify(action.payload.user));
@@ -251,6 +277,11 @@ const authSlice = createSlice({
         state.accessToken = null;
         state.refreshToken = null;
         state.error = action.payload as string;
+        
+        // Clear tokens from storage when refresh fails (including 401)
+        removeItem('refreshToken');
+        removeItem('accessToken');
+        removeItem('user');
       })
       // Load Tokens from Storage
       .addCase(loadTokensFromStorage.pending, (state) => {
@@ -266,6 +297,36 @@ const authSlice = createSlice({
       .addCase(loadTokensFromStorage.rejected, (state) => {
         state.isLoading = false;
         state.isAuthenticated = false;
+      })
+      // Validate and Refresh Tokens
+      .addCase(validateAndRefreshTokens.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(validateAndRefreshTokens.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+        state.error = null;
+        
+        // Update tokens in storage
+        setItem('refreshToken', action.payload.refreshToken);
+        setItem('accessToken', action.payload.accessToken);
+        setItem('user', JSON.stringify(action.payload.user));
+      })
+      .addCase(validateAndRefreshTokens.rejected, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.accessToken = null;
+        state.refreshToken = null;
+        state.error = action.payload as string;
+        
+        // Clear tokens from storage when validation fails (including 401)
+        removeItem('refreshToken');
+        removeItem('accessToken');
+        removeItem('user');
       })
       // Logout
       .addCase(logout.pending, (state) => {

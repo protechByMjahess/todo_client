@@ -47,6 +47,14 @@ class TokenRefreshService {
         this.startTokenRefresh();
       } else {
         console.error('Token refresh failed:', result.payload);
+        
+        // If refresh fails with 401, clear tokens and stop service
+        if (result.payload === 'Token refresh failed' || (typeof result.payload === 'string' && result.payload.includes('401'))) {
+          console.log('Refresh token invalid (401), clearing tokens and stopping service');
+          this.forceLogout();
+          return;
+        }
+        
         this.handleRefreshFailure();
       }
     } catch (error) {
@@ -111,6 +119,14 @@ class TokenRefreshService {
         return true;
       } else {
         console.error('Manual token refresh failed:', result.payload);
+        
+        // If refresh fails with 401, clear tokens and stop service
+        if (result.payload === 'Token refresh failed' || (typeof result.payload === 'string' && result.payload.includes('401'))) {
+          console.log('Manual refresh token invalid (401), clearing tokens and stopping service');
+          this.forceLogout();
+          return false;
+        }
+        
         return false;
       }
     } catch (error) {
