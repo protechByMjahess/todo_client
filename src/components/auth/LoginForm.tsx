@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { login } from '@/store/features/auth/authSlice';
 import ResetPasswordForm from './ResetPasswordForm';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
 
 interface LoginFormData {
   email: string;
@@ -25,7 +27,6 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
     email: '',
     password: '',
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
   const [successMessage, setSuccessMessage] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -188,74 +189,29 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Email Field */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              Email Address
-            </label>
-            <div className="relative">
-              <input
-                type="email"
-                id="email"
-                value={formData.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 ${
-                  errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-green-400'
-                }`}
-                placeholder="your@email.com"
-              />
-              {formData.email && !errors.email && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
-                  </div>
-                </div>
-              )}
-            </div>
-            {errors.email && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1"
-              >
-                {errors.email}
-              </motion.p>
-            )}
-          </div>
+          <Input
+            id="email"
+            label="Email Address"
+            type="email"
+            value={formData.email}
+            onChange={(value) => handleInputChange('email', value)}
+            placeholder="your@email.com"
+            error={errors.email}
+            required
+            showValidation={true}
+          />
 
           {/* Password Field */}
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                value={formData.password}
-                onChange={(e) => handleInputChange('password', e.target.value)}
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 ${
-                  errors.password ? 'border-red-300 bg-red-50' : 'border-gray-300 hover:border-green-400'
-                }`}
-                placeholder="Enter your password"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-              >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
-              </button>
-            </div>
-            {errors.password && (
-              <motion.p
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-600 text-sm mt-1"
-              >
-                {errors.password}
-              </motion.p>
-            )}
-          </div>
+          <Input
+            id="password"
+            label="Password"
+            type="password"
+            value={formData.password}
+            onChange={(value) => handleInputChange('password', value)}
+            placeholder="Enter your password"
+            error={errors.password}
+            required
+          />
 
           {/* Remember Me & Forgot Password */}
           <div className="flex items-center justify-between">
@@ -282,26 +238,16 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
           </div>
 
           {/* Submit Button */}
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <Button
             type="submit"
-            disabled={isLoading}
-            className={`w-full py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200 ${
-              isLoading
-                ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
-            }`}
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isLoading}
+            loadingText="Signing In..."
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center space-x-2">
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                <span>Signing In...</span>
-              </div>
-            ) : (
-              'Sign In to Dashboard'
-            )}
-          </motion.button>
+            Sign In to Dashboard
+          </Button>
         </form>
 
 
@@ -371,33 +317,16 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
 
               <form onSubmit={handleForgotPassword} className="space-y-6">
                 {/* Email Field - Matching login form style */}
-                <div>
-                  <label htmlFor="forgot-email" className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="email"
-                      id="forgot-email"
-                      value={forgotPasswordEmail}
-                      onChange={(e) => setForgotPasswordEmail(e.target.value)}
-                      className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 ${
-                        forgotPasswordEmail && !forgotPasswordMessage.includes('error') 
-                          ? 'border-green-400 bg-green-50' 
-                          : 'border-gray-300 hover:border-green-400'
-                      }`}
-                      placeholder="your@email.com"
-                      required
-                    />
-                    {forgotPasswordEmail && !forgotPasswordMessage.includes('error') && (
-                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                        <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                          <span className="text-white text-xs">✓</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <Input
+                  id="forgot-email"
+                  label="Email Address"
+                  type="email"
+                  value={forgotPasswordEmail}
+                  onChange={(value) => setForgotPasswordEmail(value)}
+                  placeholder="your@email.com"
+                  required
+                  showValidation={true}
+                />
 
                 {/* Message Display - Matching login form style */}
                 {forgotPasswordMessage && (
@@ -421,35 +350,23 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
 
                 {/* Buttons - Matching login form style */}
                 <div className="flex space-x-4">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => setShowForgotPassword(false)}
-                    className="flex-1 py-3 px-6 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-all duration-200 font-semibold"
+                    className="flex-1"
                   >
                     Cancel
-                  </motion.button>
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  </Button>
+                  <Button
                     type="submit"
-                    disabled={forgotPasswordLoading}
-                    className={`flex-1 py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200 ${
-                      forgotPasswordLoading
-                        ? 'bg-gray-400 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
-                    }`}
+                    variant="primary"
+                    loading={forgotPasswordLoading}
+                    loadingText="Sending..."
+                    className="flex-1"
                   >
-                    {forgotPasswordLoading ? (
-                      <div className="flex items-center justify-center space-x-2">
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                        <span>Sending...</span>
-                      </div>
-                    ) : (
-                      'Send Reset Link'
-                    )}
-                  </motion.button>
+                    Send Reset Link
+                  </Button>
                 </div>
               </form>
             </motion.div>
