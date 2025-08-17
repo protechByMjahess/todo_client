@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import EmailVerificationForm from './EmailVerificationForm';
 
 interface SignupFormData {
   name: string;
@@ -22,7 +23,8 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<SignupFormData>>({});
-  const [successMessage, setSuccessMessage] = useState('');
+  const [showVerification, setShowVerification] = useState(false);
+  const [signupEmail, setSignupEmail] = useState('');
 
   const validateForm = () => {
     const newErrors: Partial<SignupFormData> = {};
@@ -57,6 +59,9 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
     if (!validateForm()) return;
     
     setIsLoading(true);
+
+    if (isLoading) return;
+
     setErrors({});
     
     try {
@@ -71,9 +76,8 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
       const data = await response.json();
       
       if (response.ok) {
-        setSuccessMessage('Account created successfully! Welcome aboard! 🎉');
-        setFormData({ name: '', email: '', password: '' });
-        setTimeout(() => setSuccessMessage(''), 5000);
+        setSignupEmail(formData.email);
+        setShowVerification(true);
       } else {
         setErrors({ email: data.error || 'Signup failed. Please try again.' });
       }
@@ -90,6 +94,29 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
   };
+
+  const handleVerificationSuccess = (data: any) => {
+    // Handle successful verification - store tokens, redirect, etc.
+    console.log('Verification successful:', data);
+    // You can store the tokens in localStorage, cookies, or state management
+    // and redirect to dashboard
+  };
+
+  const handleResendCode = () => {
+    // This would typically call an API to resend the verification code
+    console.log('Resending verification code to:', signupEmail);
+  };
+
+  // Show verification form if signup was successful
+  if (showVerification) {
+    return (
+      <EmailVerificationForm
+        email={signupEmail}
+        onVerificationSuccess={handleVerificationSuccess}
+        onResendCode={handleResendCode}
+      />
+    );
+  }
 
   return (
     <motion.div
@@ -132,20 +159,6 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
           <h2 className="text-3xl font-bold text-gray-900 mb-2">Get Started Today</h2>
           <p className="text-gray-600">Join millions who've transformed their productivity</p>
         </div>
-
-        {/* Success Message */}
-        <AnimatePresence>
-          {successMessage && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6"
-            >
-              <p className="text-green-800 text-center font-medium">{successMessage}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">
