@@ -74,6 +74,15 @@ export default function Dashboard() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/add-todo')}
+                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors duration-200 flex items-center gap-2"
+              >
+                <span>➕</span>
+                Add Todo
+              </motion.button>
               <div className="text-sm text-gray-600">
                 Welcome back, <span className="text-gray-900 font-semibold">{user?.name}</span>
               </div>
@@ -166,23 +175,36 @@ export default function Dashboard() {
             </motion.div>
           </div>
 
-          {/* Getting Started */}
+          {/* Navigation Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
-            className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100"
+            className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 mb-8"
           >
             <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-              Getting Started
+              Quick Actions
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="text-center p-6 bg-blue-50 rounded-xl">
-                <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => router.push('/add-todo')}
+                className="text-center p-6 bg-green-50 rounded-xl hover:bg-green-100 transition-colors duration-200 border-2 border-green-200 hover:border-green-300"
+              >
+                <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span className="text-white text-2xl">➕</span>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Create Your First Task</h3>
-                <p className="text-gray-600">Start by adding a simple task to get familiar with the system</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Add New Todo</h3>
+                <p className="text-gray-600">Create a new task with priority and due date</p>
+              </motion.button>
+              
+              <div className="text-center p-6 bg-blue-50 rounded-xl">
+                <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-white text-2xl">📋</span>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">View All Todos</h3>
+                <p className="text-gray-600">See all your tasks in one organized view</p>
               </div>
               
               <div className="text-center p-6 bg-purple-50 rounded-xl">
@@ -191,6 +213,35 @@ export default function Dashboard() {
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">Organize & Prioritize</h3>
                 <p className="text-gray-600">Use categories and priorities to keep your tasks organized</p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Getting Started */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.0 }}
+            className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100"
+          >
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+              Getting Started
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="text-center p-6 bg-blue-50 rounded-xl">
+                <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-white text-2xl">🚀</span>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Create Your First Task</h3>
+                <p className="text-gray-600">Start by adding a simple task to get familiar with the system</p>
+              </div>
+              
+              <div className="text-center p-6 bg-purple-50 rounded-xl">
+                <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-white text-2xl">🎯</span>
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">Set Priorities</h3>
+                <p className="text-gray-600">Use our priority system to focus on what matters most</p>
               </div>
             </div>
           </motion.div>
