@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { loadTokensFromStorage, logout } from '@/store/features/auth/authSlice';
+import { tokenRefreshService } from '@/services/tokenRefreshService';
 
 export default function Dashboard() {
   const router = useRouter();
@@ -22,6 +23,18 @@ export default function Dashboard() {
     // Load tokens from AsyncStorage on component mount
     dispatch(loadTokensFromStorage());
   }, [dispatch]);
+
+  useEffect(() => {
+    // Start token refresh service when authenticated
+    if (isAuthenticated && !isLoading) {
+      tokenRefreshService.startTokenRefresh();
+    }
+
+    // Cleanup token refresh service on unmount
+    return () => {
+      tokenRefreshService.stopTokenRefresh();
+    };
+  }, [isAuthenticated, isLoading]);
 
   useEffect(() => {
     // If not authenticated and not loading, redirect to login

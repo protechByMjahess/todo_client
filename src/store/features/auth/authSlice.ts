@@ -101,6 +101,32 @@ export const login = createAsyncThunk(
   }
 );
 
+// Async thunk for refreshing tokens
+export const refreshTokens = createAsyncThunk(
+  'auth/refreshTokens',
+  async ({ email, refreshToken }: { email: string; refreshToken: string }, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/auth/refresh-token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, refreshToken }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.error || 'Token refresh failed');
+      }
+
+      return data;
+    } catch (error) {
+      return rejectWithValue('Network error during token refresh');
+    }
+  }
+);
+
 // Async thunk for logout
 export const logout = createAsyncThunk(
   'auth/logout',
@@ -199,6 +225,31 @@ const authSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Refresh Tokens
+      .addCase(refreshTokens.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(refreshTokens.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+        state.error = null;
+        
+        // Update tokens in AsyncStorage
+        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
+        AsyncStorage.setItem('accessToken', action.payload.accessToken);
+        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+      })
+      .addCase(refreshTokens.rejected, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = false;
+        state.user = null;
+        state.accessToken = null;
+        state.refreshToken = null;
         state.error = action.payload as string;
       })
       // Load Tokens from Storage

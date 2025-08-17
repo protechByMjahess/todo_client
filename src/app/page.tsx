@@ -7,6 +7,7 @@ import SignupForm from '@/components/auth/SignupForm';
 import LoginForm from '@/components/auth/LoginForm';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { loadTokensFromStorage } from '@/store/features/auth/authSlice';
+import { tokenRefreshService } from '@/services/tokenRefreshService';
 
 export default function Home() {
   const router = useRouter();
@@ -22,6 +23,8 @@ export default function Home() {
   useEffect(() => {
     // If authenticated, redirect to dashboard
     if (isAuthenticated && !isLoading) {
+      // Start token refresh service before redirecting
+      tokenRefreshService.startTokenRefresh();
       router.push('/dashboard');
     }
   }, [isAuthenticated, isLoading, router]);
