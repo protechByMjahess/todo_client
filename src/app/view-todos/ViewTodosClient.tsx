@@ -386,6 +386,9 @@ export default function ViewTodosClient() {
       });
       
       console.log('Todo pin toggled successfully:', result);
+      
+      // Refresh the page after pin/unpin operation
+      window.location.reload();
     } catch (error) {
       console.error('Error toggling todo pin:', error);
       // You could add a toast notification here for error handling
