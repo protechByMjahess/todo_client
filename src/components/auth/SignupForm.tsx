@@ -95,12 +95,7 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
     }
   };
 
-  const handleVerificationSuccess = (data: any) => {
-    // Handle successful verification - store tokens, redirect, etc.
-    console.log('Verification successful:', data);
-    // You can store the tokens in localStorage, cookies, or state management
-    // and redirect to dashboard
-  };
+
 
 
 
@@ -109,7 +104,6 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
     return (
       <EmailVerificationForm
         email={signupEmail}
-        onVerificationSuccess={handleVerificationSuccess}
       />
     );
   }

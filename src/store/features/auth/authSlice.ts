@@ -1,0 +1,139 @@
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+interface AuthState {
+  user: User | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+}
+
+const initialState: AuthState = {
+  user: null,
+  accessToken: null,
+  refreshToken: null,
+  isAuthenticated: false,
+  isLoading: false,
+  error: null,
+};
+
+// Async thunk for email verification
+export const verifyEmail = createAsyncThunk(
+  'auth/verifyEmail',
+  async ({ email, verificationCode }: { email: string; verificationCode: string }, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/auth/verify-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, verificationCode }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return rejectWithValue(data.error || 'Verification failed');
+      }
+
+      return data;
+    } catch (error) {
+      return rejectWithValue('Network error');
+    }
+  }
+);
+
+// Async thunk for loading tokens from AsyncStorage
+export const loadTokensFromStorage = createAsyncThunk(
+  'auth/loadTokensFromStorage',
+  async (_, { rejectWithValue }) => {
+    try {
+      const refreshToken = await AsyncStorage.getItem('refreshToken');
+      const accessToken = await AsyncStorage.getItem('accessToken');
+      const userData = await AsyncStorage.getItem('user');
+      
+      if (refreshToken && accessToken && userData) {
+        return {
+          refreshToken,
+          accessToken,
+          user: JSON.parse(userData),
+        };
+      }
+      
+      return rejectWithValue('No tokens found');
+    } catch (error) {
+      return rejectWithValue('Failed to load tokens');
+    }
+  }
+);
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState,
+  reducers: {
+    clearAuth: (state) => {
+      state.user = null;
+      state.accessToken = null;
+      state.refreshToken = null;
+      state.isAuthenticated = false;
+      state.error = null;
+    },
+    setError: (state, action: PayloadAction<string>) => {
+      state.error = action.payload;
+    },
+    clearError: (state) => {
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Verify Email
+      .addCase(verifyEmail.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(verifyEmail.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+        state.error = null;
+        
+        // Store refreshToken in AsyncStorage
+        AsyncStorage.setItem('refreshToken', action.payload.refreshToken);
+        AsyncStorage.setItem('accessToken', action.payload.accessToken);
+        AsyncStorage.setItem('user', JSON.stringify(action.payload.user));
+      })
+      .addCase(verifyEmail.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      // Load Tokens from Storage
+      .addCase(loadTokensFromStorage.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(loadTokensFromStorage.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+      })
+      .addCase(loadTokensFromStorage.rejected, (state) => {
+        state.isLoading = false;
+        state.isAuthenticated = false;
+      });
+  },
+});
+
+export const { clearAuth, setError, clearError } = authSlice.actions;
+export default authSlice.reducer;

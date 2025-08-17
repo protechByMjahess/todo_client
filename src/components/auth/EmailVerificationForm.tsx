@@ -2,18 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { verifyEmail } from '@/store/features/auth/authSlice';
 
 interface EmailVerificationFormProps {
   email: string;
-  onVerificationSuccess: (data: any) => void;
 }
 
 export default function EmailVerificationForm({ 
-  email, 
-  onVerificationSuccess
+  email
 }: EmailVerificationFormProps) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { isLoading, error: authError, isAuthenticated } = useAppSelector((state) => state.auth);
+  
   const [verificationCode, setVerificationCode] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(0);
   const [canResend, setCanResend] = useState(false);
@@ -26,6 +30,13 @@ export default function EmailVerificationForm({
       setCanResend(true);
     }
   }, [countdown]);
+
+  // Navigate to dashboard after successful verification
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,32 +51,21 @@ export default function EmailVerificationForm({
       return;
     }
     
-    setIsLoading(true);
     setError('');
     
-    try {
-      const response = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email,
-          verificationCode: verificationCode.trim(),
-        }),
-      });
-      
-      const data = await response.json();
-      
-      if (response.ok) {
-        onVerificationSuccess(data);
-      } else {
-        setError(data.error || 'Verification failed. Please try again.');
-      }
-    } catch (error) {
-      setError('Network error. Please check your connection.');
-    } finally {
-      setIsLoading(false);
+    // Dispatch the verifyEmail action
+    const result = await dispatch(verifyEmail({
+      email,
+      verificationCode: verificationCode.trim(),
+    }));
+    
+    // Check if verification was successful
+    if (verifyEmail.fulfilled.match(result)) {
+      // Clear any local errors
+      setError('');
+      // Navigation will be handled by the useEffect below
+    } else if (verifyEmail.rejected.match(result)) {
+      setError(result.payload as string || 'Verification failed. Please try again.');
     }
   };
 

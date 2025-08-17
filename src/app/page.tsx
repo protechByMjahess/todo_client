@@ -1,12 +1,47 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import SignupForm from '@/components/auth/SignupForm';
 import LoginForm from '@/components/auth/LoginForm';
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { loadTokensFromStorage } from '@/store/features/auth/authSlice';
 
 export default function Home() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
   const [isLoginMode, setIsLoginMode] = useState(false);
+
+  useEffect(() => {
+    // Load tokens from AsyncStorage on component mount
+    dispatch(loadTokensFromStorage());
+  }, [dispatch]);
+
+  useEffect(() => {
+    // If authenticated, redirect to dashboard
+    if (isAuthenticated && !isLoading) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  // Show loading while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render auth forms if user is already authenticated
+  if (isAuthenticated) {
+    return null; // Will redirect
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
