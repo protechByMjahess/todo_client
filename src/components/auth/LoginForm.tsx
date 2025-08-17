@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { login } from '@/store/features/auth/authSlice';
+import ResetPasswordForm from './ResetPasswordForm';
 
 interface LoginFormData {
   email: string;
@@ -27,6 +28,11 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginFormData>>({});
   const [successMessage, setSuccessMessage] = useState('');
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
+  const [forgotPasswordLoading, setForgotPasswordLoading] = useState(false);
+  const [forgotPasswordMessage, setForgotPasswordMessage] = useState('');
 
   const validateForm = () => {
     const newErrors: Partial<LoginFormData> = {};
@@ -71,6 +77,50 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!forgotPasswordEmail.trim()) {
+      setForgotPasswordMessage('Please enter your email address');
+      return;
+    }
+    
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotPasswordEmail)) {
+      setForgotPasswordMessage('Please enter a valid email address');
+      return;
+    }
+    
+    setForgotPasswordLoading(true);
+    setForgotPasswordMessage('');
+    
+    try {
+      const response = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: forgotPasswordEmail }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setForgotPasswordMessage('Reset code sent! Check your email and enter it below.');
+        setForgotPasswordEmail('');
+        setTimeout(() => {
+          setShowForgotPassword(false);
+          setShowResetPassword(true);
+        }, 2000);
+      } else {
+        setForgotPasswordMessage(data.error || 'Failed to send reset instructions');
+      }
+    } catch (error) {
+      setForgotPasswordMessage('An error occurred. Please try again.');
+    } finally {
+      setForgotPasswordLoading(false);
     }
   };
 
@@ -221,9 +271,13 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
               </label>
             </div>
             <div className="text-sm">
-              <a href="#" className="font-medium text-green-600 hover:text-green-500 hover:underline">
+              <button
+                type="button"
+                onClick={() => setShowForgotPassword(true)}
+                className="font-medium text-green-600 hover:text-green-500 hover:underline"
+              >
                 Forgot password?
-              </a>
+              </button>
             </div>
           </div>
 
@@ -283,6 +337,148 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
           </p>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      <AnimatePresence>
+        {showForgotPassword && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => setShowForgotPassword(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full border border-gray-100"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header - Matching login form style */}
+              <div className="text-center mb-8">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
+                  className="w-16 h-16 bg-gradient-to-br from-green-500 to-blue-600 rounded-full mx-auto mb-4 flex items-center justify-center"
+                >
+                  <span className="text-white text-2xl font-bold">🔐</span>
+                </motion.div>
+                <h3 className="text-3xl font-bold text-gray-900 mb-2">Reset Password</h3>
+                <p className="text-gray-600">Enter your email to receive reset instructions</p>
+              </div>
+
+              <form onSubmit={handleForgotPassword} className="space-y-6">
+                {/* Email Field - Matching login form style */}
+                <div>
+                  <label htmlFor="forgot-email" className="block text-sm font-medium text-gray-700 mb-2">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      id="forgot-email"
+                      value={forgotPasswordEmail}
+                      onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                      className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 ${
+                        forgotPasswordEmail && !forgotPasswordMessage.includes('error') 
+                          ? 'border-green-400 bg-green-50' 
+                          : 'border-gray-300 hover:border-green-400'
+                      }`}
+                      placeholder="your@email.com"
+                      required
+                    />
+                    {forgotPasswordEmail && !forgotPasswordMessage.includes('error') && (
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                        <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                          <span className="text-white text-xs">✓</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Message Display - Matching login form style */}
+                {forgotPasswordMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className={`rounded-lg p-4 ${
+                      forgotPasswordMessage.includes('sent') 
+                        ? 'bg-green-50 border border-green-200' 
+                        : 'bg-red-50 border border-red-200'
+                    }`}
+                  >
+                    <p className={`text-sm font-medium text-center ${
+                      forgotPasswordMessage.includes('sent') ? 'text-green-800' : 'text-red-800'
+                    }`}>
+                      {forgotPasswordMessage}
+                    </p>
+                  </motion.div>
+                )}
+
+                {/* Buttons - Matching login form style */}
+                <div className="flex space-x-4">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    type="button"
+                    onClick={() => setShowForgotPassword(false)}
+                    className="flex-1 py-3 px-6 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-all duration-200 font-semibold"
+                  >
+                    Cancel
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    type="submit"
+                    disabled={forgotPasswordLoading}
+                    className={`flex-1 py-3 px-6 rounded-lg font-semibold text-white transition-all duration-200 ${
+                      forgotPasswordLoading
+                        ? 'bg-gray-400 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 shadow-lg hover:shadow-xl'
+                    }`}
+                  >
+                    {forgotPasswordLoading ? (
+                      <div className="flex items-center justify-center space-x-2">
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Sending...</span>
+                      </div>
+                    ) : (
+                      'Send Reset Link'
+                    )}
+                  </motion.button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Reset Password Form */}
+      <AnimatePresence>
+        {showResetPassword && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          >
+            <ResetPasswordForm
+              onBack={() => {
+                setShowResetPassword(false);
+                setShowForgotPassword(true);
+              }}
+              onSuccess={() => {
+                setShowResetPassword(false);
+                setShowForgotPassword(false);
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Social Proof */}
       <div className="mt-8 text-center">
