@@ -848,17 +848,8 @@ export default function ViewTodosClient() {
                     </Button>
                     
                     <div className="flex items-center space-x-1" role="group" aria-label="Page numbers">
-                      {Array.from({ length: Math.min(5, meta.totalPages) }, (_, i) => {
-                        let pageNum;
-                        if (meta.totalPages <= 5) {
-                          pageNum = i + 1;
-                        } else if (currentPage <= 3) {
-                          pageNum = i + 1;
-                        } else if (currentPage >= meta.totalPages - 2) {
-                          pageNum = meta.totalPages - 4 + i;
-                        } else {
-                          pageNum = currentPage - 2 + i;
-                        }
+                      {Array.from({ length: Math.max(1, Math.min(meta.totalPages, Math.ceil(meta.total / meta.limit))) }, (_, i) => {
+                        const pageNum = i + 1;
                         
                         return (
                           <button
