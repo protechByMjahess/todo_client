@@ -465,7 +465,11 @@ export default function ViewTodosClient() {
                 onClick={() => router.push('/add-todo')}
                 variant="primary"
                 size="sm"
-                icon="➕"
+                icon={
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                }
                 className="w-full sm:w-auto"
               >
                 <span className="hidden sm:inline">Add New Todo</span>
@@ -799,7 +803,11 @@ export default function ViewTodosClient() {
                   onClick={() => router.push('/add-todo')}
                   variant="primary"
                   size="md"
-                  icon="➕"
+                  icon={
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                  }
                   className="w-full sm:w-auto"
                 >
                   Create Todo
