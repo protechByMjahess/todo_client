@@ -102,10 +102,7 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
     // and redirect to dashboard
   };
 
-  const handleResendCode = () => {
-    // This would typically call an API to resend the verification code
-    console.log('Resending verification code to:', signupEmail);
-  };
+
 
   // Show verification form if signup was successful
   if (showVerification) {
@@ -113,7 +110,6 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
       <EmailVerificationForm
         email={signupEmail}
         onVerificationSuccess={handleVerificationSuccess}
-        onResendCode={handleResendCode}
       />
     );
   }

@@ -6,13 +6,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface EmailVerificationFormProps {
   email: string;
   onVerificationSuccess: (data: any) => void;
-  onResendCode: () => void;
 }
 
 export default function EmailVerificationForm({ 
   email, 
-  onVerificationSuccess, 
-  onResendCode 
+  onVerificationSuccess
 }: EmailVerificationFormProps) {
   const [verificationCode, setVerificationCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -71,10 +69,42 @@ export default function EmailVerificationForm({
     }
   };
 
-  const handleResendCode = () => {
-    onResendCode();
-    setCountdown(60);
-    setCanResend(false);
+  const [resendMessage, setResendMessage] = useState('');
+  const [isResending, setIsResending] = useState(false);
+
+  const handleResendCode = async () => {
+    setIsResending(true);
+    setResendMessage('');
+    
+    try {
+      const response = await fetch('/api/auth/resend-verification', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setResendMessage('Verification code resent successfully! Check your email.');
+        setCountdown(60);
+        setCanResend(false);
+        // Clear success message after 5 seconds
+        setTimeout(() => setResendMessage(''), 5000);
+      } else {
+        setResendMessage(data.error || 'Failed to resend code. Please try again.');
+        // Clear error message after 5 seconds
+        setTimeout(() => setResendMessage(''), 5000);
+      }
+    } catch (error) {
+      setResendMessage('Network error. Please check your connection.');
+      // Clear error message after 5 seconds
+      setTimeout(() => setResendMessage(''), 5000);
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const handleCodeChange = (value: string) => {
@@ -198,14 +228,33 @@ export default function EmailVerificationForm({
         <div className="mt-8 pt-6 border-t border-gray-200">
           <div className="text-center">
             <p className="text-gray-600 mb-3">Didn't receive the code?</p>
+            
+            {/* Resend Message */}
+            {resendMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`mb-3 p-3 rounded-lg text-sm ${
+                  resendMessage.includes('successfully') 
+                    ? 'bg-green-50 border border-green-200 text-green-700' 
+                    : 'bg-red-50 border border-red-200 text-red-700'
+                }`}
+              >
+                {resendMessage}
+              </motion.div>
+            )}
+            
             {canResend ? (
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={handleResendCode}
-                className="text-yellow-600 hover:text-yellow-700 font-medium hover:underline transition-colors duration-200"
+                disabled={isResending}
+                className={`text-yellow-600 hover:text-yellow-700 font-medium hover:underline transition-colors duration-200 ${
+                  isResending ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
               >
-                Resend verification code
+                {isResending ? 'Resending...' : 'Resend verification code'}
               </motion.button>
             ) : (
               <p className="text-gray-500 text-sm">
