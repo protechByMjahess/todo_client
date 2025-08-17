@@ -500,26 +500,28 @@ export default function ViewTodosPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center h-auto sm:h-16 py-3 sm:py-0 space-y-3 sm:space-y-0">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               <button
                 onClick={() => router.back()}
-                className="text-gray-600 hover:text-gray-900 transition-colors duration-200"
+                className="text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm sm:text-base"
               >
                 ← Back
               </button>
-              <h1 className="text-2xl font-bold text-gray-900">View All Todos</h1>
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900">View All Todos</h1>
             </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-700">Welcome, {user?.name}</span>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
+              <span className="text-sm sm:text-base text-gray-700">Welcome, {user?.name}</span>
               <Button
                 onClick={() => router.push('/add-todo')}
                 variant="primary"
                 size="sm"
                 icon="➕"
+                className="w-full sm:w-auto"
               >
-                Add New Todo
+                <span className="hidden sm:inline">Add New Todo</span>
+                <span className="sm:hidden">Add Todo</span>
               </Button>
             </div>
           </div>
@@ -527,61 +529,61 @@ export default function ViewTodosPage() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 py-4 sm:py-6 lg:py-8">
         {/* Stats Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
+          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8"
         >
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
             <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <span className="text-blue-600 text-xl">📋</span>
+              <div className="p-1.5 sm:p-2 bg-blue-100 rounded-lg">
+                <span className="text-blue-600 text-lg sm:text-xl">📋</span>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Total Todos</p>
-                <p className="text-2xl font-semibold text-gray-900">{meta?.total || 0}</p>
+              <div className="ml-2 sm:ml-3 lg:ml-4">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Total Todos</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">{meta?.total || 0}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
             <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <span className="text-green-600 text-xl">✅</span>
+              <div className="p-1.5 sm:p-2 bg-green-100 rounded-lg">
+                <span className="text-green-600 text-lg sm:text-xl">✅</span>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Completed</p>
-                <p className="text-2xl font-semibold text-gray-900">
+              <div className="ml-2 sm:ml-3 lg:ml-4">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Completed</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">
                   {isLoading ? '...' : todos.filter(t => t.completed).length}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
             <div className="flex items-center">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <span className="text-yellow-600 text-xl">⏳</span>
+              <div className="p-1.5 sm:p-2 bg-yellow-100 rounded-lg">
+                <span className="text-yellow-600 text-lg sm:text-xl">⏳</span>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Pending</p>
-                <p className="text-2xl font-semibold text-gray-900">
+              <div className="ml-2 sm:ml-3 lg:ml-4">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Pending</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">
                   {isLoading ? '...' : todos.filter(t => !t.completed).length}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6">
             <div className="flex items-center">
-              <div className="p-2 bg-red-100 rounded-lg">
-                <span className="text-red-600 text-xl">🚨</span>
+              <div className="p-1.5 sm:p-2 bg-red-100 rounded-lg">
+                <span className="text-red-600 text-lg sm:text-xl">🚨</span>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">Overdue</p>
-                <p className="text-2xl font-semibold text-gray-900">
+              <div className="ml-2 sm:ml-3 lg:ml-4">
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Overdue</p>
+                <p className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900">
                   {isLoading ? '...' : todos.filter(t => isOverdue(t.dueDate)).length}
                 </p>
               </div>
@@ -594,55 +596,55 @@ export default function ViewTodosPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white rounded-lg shadow-md p-6 mb-8"
+          className="bg-white rounded-lg shadow-md p-3 sm:p-4 lg:p-6 mb-6 sm:mb-8"
         >
           {!filterTipDismissed && (
-            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md relative">
+            <div className="mb-4 p-2 sm:p-3 bg-blue-50 border border-blue-200 rounded-md relative">
               <button
                 onClick={() => setFilterTipDismissed(true)}
-                className="absolute top-2 right-2 text-blue-400 hover:text-blue-600 transition-colors duration-200"
+                className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 text-blue-400 hover:text-blue-600 transition-colors duration-200 text-sm sm:text-base"
                 aria-label="Close tip"
               >
                 ✕
               </button>
-              <p className="text-sm text-blue-700 pr-6">
+              <p className="text-xs sm:text-sm text-blue-700 pr-5 sm:pr-6">
                 💡 <strong>Filter Tip:</strong> Set your filters below and click "Apply Filters & Refresh" to see the results. 
                 Filters won't take effect until you refresh the data.
               </p>
             </div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mb-4">
             {/* Title Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Title Search</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Title Search</label>
               <input
                 type="text"
                 placeholder="Search by title..."
                 value={filterTitle}
                 onChange={(e) => handleTitleFilterChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Description Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Description Search</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Description Search</label>
               <input
                 type="text"
                 placeholder="Search by description..."
                 value={filterDescription}
                 onChange={(e) => handleDescriptionFilterChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Status Filter */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Status</label>
               <select
                 value={filterCompleted === undefined ? 'all' : filterCompleted ? 'true' : 'false'}
                 onChange={(e) => handleCompletionFilterChange(e.target.value === 'all' ? undefined : e.target.value === 'true')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {statusOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -654,11 +656,11 @@ export default function ViewTodosPage() {
 
             {/* Priority Filter */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Priority</label>
               <select
                 value={filterPriority}
                 onChange={(e) => handlePriorityFilterChange(e.target.value === 'all' ? 'all' : parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {priorityOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -669,14 +671,14 @@ export default function ViewTodosPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mb-4">
             {/* Min Priority */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Min Priority</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Min Priority</label>
               <select
                 value={filterMinPriority}
                 onChange={(e) => handleMinPriorityFilterChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Any</option>
                 <option value="1">🌱 Low (1)</option>
@@ -687,11 +689,11 @@ export default function ViewTodosPage() {
 
             {/* Max Priority */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Max Priority</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Max Priority</label>
               <select
                 value={filterMaxPriority}
                 onChange={(e) => handleMaxPriorityFilterChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Any</option>
                 <option value="1">🌱 Low (1)</option>
@@ -702,22 +704,22 @@ export default function ViewTodosPage() {
 
             {/* Due Date */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Due Date</label>
               <input
                 type="date"
                 value={filterDueDate}
                 onChange={(e) => handleDueDateFilterChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Sort By */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Sort By</label>
               <select
                 value={sortBy}
                 onChange={(e) => handleSortChange(e.target.value as 'dueDate' | 'priority' | 'createdAt' | 'title')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="dueDate">Due Date (Earliest First)</option>
                 <option value="priority">Priority (High to Low)</option>
@@ -727,36 +729,36 @@ export default function ViewTodosPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mb-4">
             {/* Due Date From */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Due Date From</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Due Date From</label>
               <input
                 type="date"
                 value={filterDueDateFrom}
                 onChange={(e) => handleDueDateFromFilterChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Due Date To */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Due Date To</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Due Date To</label>
               <input
                 type="date"
                 value={filterDueDateTo}
                 onChange={(e) => handleDueDateToFilterChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Page Size */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Page Size</label>
+              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">Page Size</label>
               <select
                 value={pageSize}
                 onChange={(e) => handlePageSizeChange(parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="5">5</option>
                 <option value="10">10</option>
@@ -767,7 +769,7 @@ export default function ViewTodosPage() {
           </div>
 
           {/* Action Buttons - Separate Line */}
-          <div className="flex justify-center space-x-4 mt-6">
+          <div className="flex flex-col sm:flex-row justify-center items-center space-y-3 sm:space-y-0 sm:space-x-4 mt-6">
             <Button
               onClick={() => {
                 applyFilters();
@@ -776,8 +778,10 @@ export default function ViewTodosPage() {
               variant="outline"
               size="md"
               icon="🔄"
+              className="w-full sm:w-auto"
             >
-              Apply Filters & Refresh
+              <span className="hidden sm:inline">Apply Filters & Refresh</span>
+              <span className="sm:hidden">Apply & Refresh</span>
               {(
                 filterTitle !== activeFilters.title ||
                 filterDescription !== activeFilters.description ||
@@ -790,7 +794,7 @@ export default function ViewTodosPage() {
                 filterDueDateTo !== activeFilters.dueDateTo ||
                 sortBy !== activeFilters.sortBy
               ) && (
-                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                <span className="ml-2 inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                   Pending
                 </span>
               )}
@@ -800,8 +804,10 @@ export default function ViewTodosPage() {
               variant="outline"
               size="md"
               icon="🧹"
+              className="w-full sm:w-auto"
             >
-              Clear Filters
+              <span className="hidden sm:inline">Clear Filters</span>
+              <span className="sm:hidden">Clear</span>
             </Button>
           </div>
         </motion.div>
@@ -814,10 +820,10 @@ export default function ViewTodosPage() {
           className="bg-white rounded-lg shadow-md overflow-hidden"
         >
           {todos.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-4xl mb-4">🎯</div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No todos found</h3>
-              <p className="text-gray-500 mb-4">
+            <div className="text-center py-8 sm:py-12">
+              <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">🎯</div>
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2">No todos found</h3>
+              <p className="text-sm sm:text-base text-gray-500 mb-4 px-4">
                 {activeFilters.title || activeFilters.description || activeFilters.completed !== undefined || activeFilters.priority !== 'all' || activeFilters.minPriority !== '' || activeFilters.maxPriority !== '' || activeFilters.dueDate || activeFilters.dueDateFrom || activeFilters.dueDateTo
                   ? 'Try adjusting your filters or search terms'
                   : 'Create your first todo to get started!'
@@ -829,6 +835,7 @@ export default function ViewTodosPage() {
                   variant="primary"
                   size="md"
                   icon="➕"
+                  className="w-full sm:w-auto"
                 >
                   Create Todo
                 </Button>
@@ -842,40 +849,40 @@ export default function ViewTodosPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
-                  className={`p-6 hover:bg-gray-50 transition-colors duration-200 ${
+                  className={`p-3 sm:p-4 lg:p-6 hover:bg-gray-50 transition-colors duration-200 ${
                     todo.completed ? 'bg-green-50' : isOverdue(todo.dueDate) ? 'bg-red-50' : ''
                   }`}
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between space-y-3 lg:space-y-0">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-3 mb-2">
-                        <h3 className={`text-lg font-semibold ${
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
+                        <h3 className={`text-base sm:text-lg font-semibold ${
                           todo.completed ? 'line-through text-gray-500' : 'text-gray-900'
                         }`}>
                           {todo.title}
                         </h3>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(todo.priority)}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(todo.priority)}`}>
                           {getPriorityLabel(todo.priority)}
                         </span>
                         {todo.completed && (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                             ✅ Completed
                           </span>
                         )}
                         {isOverdue(todo.dueDate) && !todo.completed && (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                             🚨 Overdue
                           </span>
                         )}
                       </div>
                       
-                      <p className={`text-gray-600 mb-3 ${
+                      <p className={`text-sm sm:text-base text-gray-600 mb-2 sm:mb-3 ${
                         todo.completed ? 'line-through' : ''
                       }`}>
                         {todo.description}
                       </p>
                       
-                      <div className="flex items-center space-x-4 text-sm text-gray-500">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm text-gray-500">
                         <span>📅 Due: {formatDate(todo.dueDate)}</span>
                         <span>📝 Created: {formatDate(todo.createdAt)}</span>
                         {todo.updatedAt !== todo.createdAt && (
@@ -884,8 +891,8 @@ export default function ViewTodosPage() {
                       </div>
                     </div>
                     
-                    <div className="ml-4 flex-shrink-0">
-                      <div className="flex space-x-2">
+                    <div className="lg:ml-4 flex-shrink-0">
+                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -893,8 +900,10 @@ export default function ViewTodosPage() {
                           onClick={() => {
                             setEditingTodo(todo);
                           }}
+                          className="w-full sm:w-auto"
                         >
-                          Edit
+                          <span className="hidden sm:inline">Edit</span>
+                          <span className="sm:hidden">✏️</span>
                         </Button>
                         <Button
                           variant={todo.completed ? "outline" : "primary"}
@@ -903,8 +912,10 @@ export default function ViewTodosPage() {
                           onClick={() => {
                             handleToggleCompletion(todo);
                           }}
+                          className="w-full sm:w-auto"
                         >
-                          {todo.completed ? 'Reopen' : 'Complete'}
+                          <span className="hidden sm:inline">{todo.completed ? 'Reopen' : 'Complete'}</span>
+                          <span className="sm:hidden">{todo.completed ? '↩️' : '✅'}</span>
                         </Button>
                         <Button
                           variant="outline"
@@ -913,8 +924,10 @@ export default function ViewTodosPage() {
                           onClick={() => {
                             handleDeleteTodo(todo);
                           }}
+                          className="w-full sm:w-auto"
                         >
-                          Delete
+                          <span className="hidden sm:inline">Delete</span>
+                          <span className="sm:hidden">🗑️</span>
                         </Button>
                       </div>
                     </div>
@@ -930,24 +943,26 @@ export default function ViewTodosPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-8 bg-white rounded-lg shadow-md border border-gray-100 p-6"
+            className="mt-6 sm:mt-8 bg-white rounded-lg shadow-md border border-gray-100 p-3 sm:p-4 lg:p-6"
           >
             <div className="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
               {/* Page Info */}
-              <div className="text-sm text-gray-600">
+              <div className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
                 Showing {((meta.page - 1) * meta.limit) + 1} to {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} todos
               </div>
               
               {/* Pagination Controls */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-1 sm:space-x-2">
                 <Button
                   onClick={() => handlePageChange(currentPage - 1)}
                   variant="outline"
                   size="sm"
                   icon="⬅️"
                   disabled={!meta.hasPrevPage || isLoading}
+                  className="px-2 sm:px-3"
                 >
-                  Previous
+                  <span className="hidden sm:inline">Previous</span>
+                  <span className="sm:hidden">⬅️</span>
                 </Button>
                 
                 <div className="flex items-center space-x-1">
@@ -967,7 +982,7 @@ export default function ViewTodosPage() {
                       <button
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
-                        className={`w-8 h-8 rounded-md text-sm font-medium transition-colors duration-200 ${
+                        className={`w-6 h-6 sm:w-8 sm:h-8 rounded-md text-xs sm:text-sm font-medium transition-colors duration-200 ${
                           pageNum === currentPage
                             ? 'bg-blue-600 text-white'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -986,8 +1001,10 @@ export default function ViewTodosPage() {
                   size="sm"
                   icon="➡️"
                   disabled={!meta.hasNextPage || isLoading}
+                  className="px-2 sm:px-3"
                 >
-                  Next
+                  <span className="hidden sm:inline">Next</span>
+                  <span className="sm:hidden">➡️</span>
                 </Button>
               </div>
             </div>
