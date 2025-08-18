@@ -3,16 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import SignupForm from '../SignupForm';
 
-// Mock framer-motion to avoid animation complexity and non-DOM props
-vi.mock('framer-motion', () => ({
-	motion: {
-		div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-		p: ({ children, ...props }: any) => <p {...props}>{children}</p>,
-		button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
-	},
-	AnimatePresence: ({ children }: any) => <>{children}</>,
-}));
-
 // Mock child verification form to a lightweight component we can assert on
 vi.mock('../EmailVerificationForm', () => ({
 	default: ({ email }: { email: string }) => (
@@ -87,10 +77,14 @@ describe('SignupForm', () => {
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
+		
 		await user.click(screen.getByRole('button', { name: 'Create Free Account' }));
 
 		expect(fetchMock).toHaveBeenCalledWith('/api/auth/signup', expect.objectContaining({ method: 'POST' }));
-		expect(await screen.findByTestId('verification-mock')).toHaveTextContent('Verification for john@example.com');
+		
+		await waitFor(() => {
+			expect(screen.getByTestId('verification-mock')).toHaveTextContent('Verification for john@example.com');
+		});
 	});
 
 	it('handles server error response', async () => {
@@ -102,9 +96,12 @@ describe('SignupForm', () => {
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
+		
 		await user.click(screen.getByRole('button', { name: 'Create Free Account' }));
 
-		expect(await screen.findByText('Signup failed: email taken')).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.getByText('Signup failed: email taken')).toBeInTheDocument();
+		});
 	});
 
 	it('handles network error', async () => {
@@ -113,9 +110,12 @@ describe('SignupForm', () => {
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
+		
 		await user.click(screen.getByRole('button', { name: 'Create Free Account' }));
 
-		expect(await screen.findByText('Network error. Please check your connection.')).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.getByText('Network error. Please check your connection.')).toBeInTheDocument();
+		});
 	});
 
 	it('displays loading state during submission', async () => {
@@ -126,19 +126,29 @@ describe('SignupForm', () => {
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
+		
 		await user.click(screen.getByRole('button', { name: 'Create Free Account' }));
 
-		// While pending, the button should show loading text
-		expect(screen.getByRole('button', { name: 'Creating Account...' })).toBeDisabled();
+		// Wait for the loading state to appear
+		await waitFor(() => {
+			expect(screen.getByRole('button', { name: 'Creating Account...' })).toBeDisabled();
+		}, { timeout: 3000 });
 
 		// Resolve fetch to clean up
 		resolveFetch!({ ok: true, json: async () => ({ success: true }) });
+		
+		// Wait for the loading state to disappear
+		await waitFor(() => {
+			expect(screen.queryByRole('button', { name: 'Creating Account...' })).not.toBeInTheDocument();
+		}, { timeout: 3000 });
 	});
 
 	it('invokes onSwitchToLogin when click link button', async () => {
 		const user = userEvent.setup();
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
+		
 		await user.click(screen.getByRole('button', { name: 'Sign in here' }));
+		
 		expect(onSwitchToLogin).toHaveBeenCalledTimes(1);
 	});
 });

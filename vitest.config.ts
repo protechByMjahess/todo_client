@@ -9,6 +9,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/__tests__/setup.ts'],
     css: true,
+    environmentOptions: {
+      jsdom: {
+        // Enable proper React testing support
+        resources: 'usable',
+        runScripts: 'dangerously',
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

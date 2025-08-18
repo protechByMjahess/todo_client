@@ -2,15 +2,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import Button from '../Button';
 
-// Mock framer-motion to avoid animation-related issues in tests
-vi.mock('framer-motion', () => ({
-  motion: {
-    button: ({ children, ...props }: any) => (
-      <button {...props}>{children}</button>
-    ),
-  },
-}));
-
 describe('Button Component', () => {
   it('renders with default props', () => {
     render(<Button>Click me</Button>);
