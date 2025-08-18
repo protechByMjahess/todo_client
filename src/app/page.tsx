@@ -222,18 +222,7 @@ export default function Home() {
                 <h1 className="text-2xl font-bold text-gray-900">TaskMaster</h1>
               </div>
               <nav className="flex items-center space-x-4">
-                <a
-                  href="/signup"
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors duration-200"
-                >
-                  Sign Up
-                </a>
-                <a
-                  href="/login"
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors duration-200"
-                >
-                  Sign In
-                </a>
+                
               </nav>
             </div>
           </div>
