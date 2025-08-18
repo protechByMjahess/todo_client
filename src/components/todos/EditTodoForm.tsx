@@ -196,7 +196,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
                 value={formData.priority}
                 onChange={(e) => handleInputChange('priority', e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent 
-                  transition-all duration-200 hover:border-blue-400"
+                  transition-all duration-200 hover:border-blue-400 text-gray-900"
               >
                 {priorityOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -217,7 +217,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
                 onChange={(e) => handleInputChange('dueDate', e.target.value)}
                 min={getMinDate()}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent 
-                  transition-all duration-200 hover:border-blue-400"
+                  transition-all duration-200 hover:border-blue-400 text-gray-900"
               />
               {errors.dueDate && <p className="text-xs text-red-500 mt-1">{errors.dueDate}</p>}
             </div>
@@ -233,7 +233,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
                     type="checkbox"
                     checked={formData.completed}
                     onChange={(e) => handleInputChange('completed', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 text-gray-900"
                   />
                   <span className="ml-2 text-gray-700">Mark as completed</span>
                 </label>
@@ -251,7 +251,7 @@ export default function EditTodoForm({ todo, onSave, onCancel }: EditTodoFormPro
                     type="checkbox"
                     checked={formData.isPinned}
                     onChange={(e) => handleInputChange('isPinned', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 text-gray-900"
                   />
                   <span className="ml-2 text-gray-700">Pin this task</span>
                 </label>

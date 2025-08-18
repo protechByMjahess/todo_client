@@ -652,7 +652,7 @@ export default function ViewTodosClient() {
                     placeholder="Search by title..."
                     value={filterTitle}
                     onChange={(e) => handleTitleFilterChange(e.target.value)}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                     aria-describedby="title-search-help"
                   />
                   <div id="title-search-help" className="sr-only">Search todos by their title</div>
@@ -667,7 +667,7 @@ export default function ViewTodosClient() {
                     placeholder="Search by description..."
                     value={filterDescription}
                     onChange={(e) => handleDescriptionFilterChange(e.target.value)}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                     aria-describedby="description-search-help"
                   />
                   <div id="description-search-help" className="sr-only">Search todos by their description</div>
@@ -680,7 +680,7 @@ export default function ViewTodosClient() {
                     id="status-filter"
                     value={filterCompleted === undefined ? 'all' : filterCompleted ? 'true' : 'false'}
                     onChange={(e) => handleCompletionFilterChange(e.target.value === 'all' ? undefined : e.target.value === 'true')}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     {statusOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -697,7 +697,7 @@ export default function ViewTodosClient() {
                     id="priority-filter"
                     value={filterPriority}
                     onChange={(e) => handlePriorityFilterChange(e.target.value === 'all' ? 'all' : parseInt(e.target.value))}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     {priorityOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -716,7 +716,7 @@ export default function ViewTodosClient() {
                     id="min-priority"
                     value={filterMinPriority}
                     onChange={(e) => handleMinPriorityFilterChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     <option value="">Any</option>
                     <option value="1">🌱 Low (1)</option>
@@ -732,7 +732,7 @@ export default function ViewTodosClient() {
                     id="max-priority"
                     value={filterMaxPriority}
                     onChange={(e) => handleMaxPriorityFilterChange(e.target.value === '' ? '' : parseInt(e.target.value))}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     <option value="">Any</option>
                     <option value="1">🌱 Low (1)</option>
@@ -749,7 +749,7 @@ export default function ViewTodosClient() {
                     type="date"
                     value={filterDueDate}
                     onChange={(e) => handleDueDateFilterChange(e.target.value)}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   />
                 </div>
 
@@ -760,7 +760,7 @@ export default function ViewTodosClient() {
                     id="sort-by"
                     value={sortBy}
                     onChange={(e) => handleSortChange(e.target.value as 'dueDate' | 'priority' | 'createdAt' | 'title')}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     <option value="dueDate">Due Date (Earliest First)</option>
                     <option value="priority">Priority (High to Low)</option>
@@ -779,7 +779,7 @@ export default function ViewTodosClient() {
                     type="date"
                     value={filterDueDateFrom}
                     onChange={(e) => handleDueDateFromFilterChange(e.target.value)}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   />
                 </div>
 
@@ -791,7 +791,7 @@ export default function ViewTodosClient() {
                     type="date"
                     value={filterDueDateTo}
                     onChange={(e) => handleDueDateToFilterChange(e.target.value)}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   />
                 </div>
 
@@ -802,7 +802,7 @@ export default function ViewTodosClient() {
                     id="page-size"
                     value={pageSize}
                     onChange={(e) => handlePageSizeChange(parseInt(e.target.value))}
-                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   >
                     <option value="5">5</option>
                     <option value="10">10</option>

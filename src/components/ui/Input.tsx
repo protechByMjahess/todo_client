@@ -41,7 +41,7 @@ export default function Input({
 
   const baseInputClasses = `
     w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent 
-    transition-all duration-200 placeholder-gray-400
+    transition-all duration-200 placeholder-gray-400 text-gray-900
   `;
 
   const inputClasses = `

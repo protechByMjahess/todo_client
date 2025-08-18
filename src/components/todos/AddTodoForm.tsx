@@ -203,7 +203,7 @@ export default function AddTodoForm({ onTodoAdded, onCancel }: AddTodoFormProps)
                     onChange={(e) => handleInputChange('description', e.target.value)}
                     placeholder="Provide more details about this task..."
                     className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent 
-                      transition-all duration-200 placeholder-gray-400 resize-none h-24
+                      transition-all duration-200 placeholder-gray-400 resize-none h-24 text-gray-900
                       ${errors.description 
                         ? 'border-red-300 bg-red-50' 
                         : 'border-gray-300 hover:border-green-400'
@@ -238,7 +238,7 @@ export default function AddTodoForm({ onTodoAdded, onCancel }: AddTodoFormProps)
                       onChange={(e) => handleInputChange('dueDate', e.target.value)}
                       min={getMinDate()}
                       className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent 
-                        transition-all duration-200
+                        transition-all duration-200 text-gray-900
                         ${errors.dueDate 
                           ? 'border-red-300 bg-red-50' 
                           : 'border-gray-300 hover:border-green-400'
@@ -265,7 +265,7 @@ export default function AddTodoForm({ onTodoAdded, onCancel }: AddTodoFormProps)
                       value={formData.priority}
                       onChange={(e) => handleInputChange('priority', e.target.value)}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent 
-                        transition-all duration-200 hover:border-green-400"
+                        transition-all duration-200 hover:border-green-400 text-gray-900"
                     >
                       {priorityOptions.map((option) => (
                         <option key={option.value} value={option.value}>
