@@ -235,7 +235,7 @@ export default function SignupPage() {
               </span>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Join millions who've transformed their task management with intelligent organization, 
+              Join millions who&apos;ve transformed their task management with intelligent organization, 
               seamless collaboration, and powerful insights that help you achieve more every day.
             </p>
           </div>

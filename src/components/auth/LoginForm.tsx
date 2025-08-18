@@ -21,7 +21,7 @@ interface LoginFormProps {
 export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isLoading, error: authError, isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isLoading, isAuthenticated } = useAppSelector((state) => state.auth);
   
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
@@ -118,7 +118,7 @@ export default function LoginForm({ onSwitchToSignup }: LoginFormProps) {
       } else {
         setForgotPasswordMessage(data.error || 'Failed to send reset instructions');
       }
-    } catch (error) {
+    } catch {
       setForgotPasswordMessage('An error occurred. Please try again.');
     } finally {
       setForgotPasswordLoading(false);

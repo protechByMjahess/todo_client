@@ -1,4 +1,4 @@
-import { render, screen, within, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import SignupForm from '../SignupForm';
@@ -70,7 +70,7 @@ describe('SignupForm', () => {
 
 	it('submits successfully and shows verification step', async () => {
 		const user = userEvent.setup();
-		const fetchMock = vi.spyOn(global, 'fetch' as any).mockResolvedValue({
+		const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({
 			ok: true,
 			json: async () => ({ success: true }),
 		} as Response);
@@ -89,7 +89,7 @@ describe('SignupForm', () => {
 
 	it('handles server error response', async () => {
 		const user = userEvent.setup();
-		vi.spyOn(global, 'fetch' as any).mockResolvedValue({
+		vi.spyOn(global, 'fetch').mockResolvedValue({
 			ok: false,
 			json: async () => ({ error: 'Signup failed: email taken' }),
 		} as Response);
@@ -106,7 +106,7 @@ describe('SignupForm', () => {
 
 	it('handles network error', async () => {
 		const user = userEvent.setup();
-		vi.spyOn(global, 'fetch' as any).mockRejectedValue(new Error('network down'));
+		vi.spyOn(global, 'fetch').mockRejectedValue(new Error('network down'));
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
@@ -120,9 +120,9 @@ describe('SignupForm', () => {
 
 	it('displays loading state during submission', async () => {
 		const user = userEvent.setup();
-		let resolveFetch: (value: any) => void;
-		const pending = new Promise((resolve) => { resolveFetch = resolve; });
-		vi.spyOn(global, 'fetch' as any).mockReturnValue(pending as any);
+		let resolveFetch: (value: Response) => void;
+		const pending = new Promise<Response>((resolve) => { resolveFetch = resolve; });
+		vi.spyOn(global, 'fetch').mockReturnValue(pending);
 
 		render(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 		await fillValidForm();
@@ -135,7 +135,10 @@ describe('SignupForm', () => {
 		}, { timeout: 3000 });
 
 		// Resolve fetch to clean up
-		resolveFetch!({ ok: true, json: async () => ({ success: true }) });
+		resolveFetch!({
+			ok: true,
+			json: async () => ({ success: true }),
+		} as Response);
 		
 		// Wait for the loading state to disappear
 		await waitFor(() => {

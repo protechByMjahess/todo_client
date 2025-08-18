@@ -7,20 +7,20 @@ import { Todo } from '@/types/todo';
 // Mock framer-motion to avoid whileHover/whileTap DOM warnings
 vi.mock('framer-motion', () => ({
 	motion: {
-		div: ({ children, ...props }: any) => {
+		div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
 			// strip framer-motion props
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { whileHover, whileTap, initial, animate, transition, exit, ...rest } = props;
 			return <div {...rest}>{children}</div>;
 		},
-		button: ({ children, ...props }: any) => {
+		button: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { whileHover, whileTap, initial, animate, transition, exit, ...rest } = props;
 			return <button {...rest}>{children}</button>;
 		},
-		p: ({ children, ...props }: any) => <p {...props}>{children}</p>,
+		p: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => <p {...props}>{children}</p>,
 	},
-	AnimatePresence: ({ children }: any) => <>{children}</>,
+	AnimatePresence: ({ children }: React.PropsWithChildren<Record<string, unknown>>) => <>{children}</>,
 }));
 
 describe('TodoItem', () => {

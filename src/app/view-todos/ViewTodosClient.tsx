@@ -635,8 +635,8 @@ export default function ViewTodosClient() {
                   ✕
                 </button>
                 <p className="text-xs sm:text-sm text-blue-700 pr-5 sm:pr-6">
-                  💡 <strong>Filter Tip:</strong> Set your filters below and click "Apply Filters & Refresh" to see the results. 
-                  Filters won't take effect until you refresh the data.
+                  💡 <strong>Filter Tip:</strong> Set your filters below and click &quot;Apply Filters &amp; Refresh&quot; to see the results. 
+                  Filters won&apos;t take effect until you refresh the data.
                 </p>
               </div>
             )}

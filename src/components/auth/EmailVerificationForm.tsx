@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { verifyEmail } from '@/store/features/auth/authSlice';
@@ -17,7 +17,7 @@ export default function EmailVerificationForm({
 }: EmailVerificationFormProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { isLoading, error: authError, isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isLoading, isAuthenticated } = useAppSelector((state) => state.auth);
   
   const [verificationCode, setVerificationCode] = useState('');
   const [error, setError] = useState('');
@@ -100,7 +100,7 @@ export default function EmailVerificationForm({
         // Clear error message after 5 seconds
         setTimeout(() => setResendMessage(''), 5000);
       }
-    } catch (error) {
+    } catch {
       setResendMessage('Network error. Please check your connection.');
       // Clear error message after 5 seconds
       setTimeout(() => setResendMessage(''), 5000);

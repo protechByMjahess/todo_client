@@ -248,7 +248,7 @@ export default function Home() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed"
             >
-              Join millions who've transformed their task management with intelligent organization, 
+              Join millions who&apos;ve transformed their task management with intelligent organization, 
               seamless collaboration, and powerful insights that help you achieve more every day.
             </motion.p>
           </section>
@@ -270,7 +270,7 @@ export default function Home() {
                       onClick={() => setIsLoginMode(false)}
                       className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors duration-200"
                     >
-                      Don't have an account? Sign up
+                      Don&apos;t have an account? Sign up
                     </button>
                   </div>
                 </motion.div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import EmailVerificationForm from './EmailVerificationForm';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
@@ -82,7 +82,7 @@ export default function SignupForm({ onSwitchToLogin }: SignupFormProps) {
       } else {
         setErrors({ email: data.error || 'Signup failed. Please try again.' });
       }
-    } catch (error) {
+    } catch {
       setErrors({ email: 'Network error. Please check your connection.' });
     } finally {
       setIsLoading(false);

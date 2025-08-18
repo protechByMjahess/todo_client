@@ -18,8 +18,7 @@ vi.mock('next/navigation', () => ({
 
 // Mock Next.js image component
 vi.mock('next/image', () => ({
-  default: ({ src, alt, ...props }: any) => {
-    // eslint-disable-next-line @next/next/no-img-element
+  default: ({ src, alt, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) => {
     return React.createElement('img', { src, alt, ...props });
   },
 }));
@@ -27,7 +26,8 @@ vi.mock('next/image', () => ({
 // Mock Framer Motion to fix whileHover and whileTap warnings
 vi.mock('framer-motion', () => {
   // Helper function to filter out Framer Motion specific props
-  const filterMotionProps = (props: any) => {
+  const filterMotionProps = (props: Record<string, unknown>) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const {
       whileHover,
       whileTap,
@@ -68,10 +68,12 @@ vi.mock('framer-motion', () => {
 
   // Create motion components for common HTML elements
   const createMotionComponent = (elementType: string) => {
-    return ({ children, ...props }: any) => {
+    const MotionComponent = ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
       const filteredProps = filterMotionProps(props);
       return React.createElement(elementType, filteredProps, children);
     };
+    MotionComponent.displayName = `motion.${elementType}`;
+    return MotionComponent;
   };
 
   return {
@@ -103,18 +105,22 @@ vi.mock('framer-motion', () => {
       main: createMotionComponent('main'),
       aside: createMotionComponent('aside'),
     },
-    AnimatePresence: ({ children }: any) => children,
+    AnimatePresence: (() => {
+      const Component = ({ children }: React.PropsWithChildren<Record<string, unknown>>) => children;
+      Component.displayName = 'AnimatePresence';
+      return Component;
+    })(),
     useAnimationControls: () => ({
       start: vi.fn(),
       stop: vi.fn(),
       set: vi.fn(),
     }),
-    useMotionValue: (initial: any) => ({
+    useMotionValue: (initial: unknown) => ({
       get: () => initial,
       set: vi.fn(),
       on: vi.fn(),
     }),
-    useTransform: (value: any, transform: any) => ({
+    useTransform: (value: { get: () => unknown }, transform: (val: unknown) => unknown) => ({
       get: () => transform(value.get()),
       on: vi.fn(),
     }),

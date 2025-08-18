@@ -75,7 +75,7 @@ export default function ResetPasswordForm({ onBack, onSuccess }: ResetPasswordFo
       } else {
         setMessage(data.error || 'Password reset failed');
       }
-    } catch (error) {
+    } catch {
       setMessage('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);

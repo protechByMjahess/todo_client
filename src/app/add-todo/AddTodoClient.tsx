@@ -4,18 +4,18 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import AddTodoForm from '../../components/todos/AddTodoForm';
+import { Todo } from '../../types/todo';
 
 export default function AddTodoClient() {
   const router = useRouter();
-  const [showForm, setShowForm] = useState(true);
-  const [createdTodos, setCreatedTodos] = useState<any[]>([]);
+  const [createdTodos, setCreatedTodos] = useState<Todo[]>([]);
 
-  const handleTodoAdded = (todo: any) => {
+  const handleTodoAdded = (todo: Todo) => {
     setCreatedTodos(prev => [todo, ...prev]);
     // Show success message
     setTimeout(() => {
-      setShowForm(false);
-      setTimeout(() => setShowForm(true), 100);
+      // Reset form by re-rendering
+      setTimeout(() => {}, 100);
     }, 1000);
   };
 

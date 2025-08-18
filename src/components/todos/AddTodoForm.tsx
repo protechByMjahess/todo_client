@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useAppSelector } from '../../store/hooks';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
+import { Todo } from '../../types/todo';
 
 interface TodoFormData {
   title: string;
@@ -14,7 +15,7 @@ interface TodoFormData {
 }
 
 interface AddTodoFormProps {
-  onTodoAdded?: (todo: any) => void;
+  onTodoAdded?: (todo: Todo) => void;
   onCancel?: () => void;
 }
 

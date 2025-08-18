@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useAppSelector } from '@/store/hooks';
 import Button from '@/components/ui/Button';
